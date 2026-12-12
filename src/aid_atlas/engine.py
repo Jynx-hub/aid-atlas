@@ -6,12 +6,16 @@ drive the exact same code via ``AidAtlas.respond(sender, text)``.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
 import re
 import threading
 import time
-from datetime import date
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
+from datetime import date
+from pathlib import Path
 
 from .analysis import by_disaster, by_year, find_county, rank_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
@@ -19,6 +23,7 @@ from .disasters import find_named, resolve_disaster
 from . import profile
 from .formatter import (
     METHODOLOGY,
+    is_warming,
     render_by_disaster,
     render_by_year,
     render_comparison,
@@ -34,6 +39,8 @@ from .parser import Intent, ParsedQuery, parse
 from .population import BundledPopulation, CensusPopulation, PopulationAdapter
 from .sources import AidRepository, load_sample
 
+log = logging.getLogger("aid_atlas.engine")
+
 HELP_TEXT = profile.HELP
 
 
@@ -48,37 +55,112 @@ class ConversationContext:
     updated_at: float = field(default_factory=time.time)
 
 
-class ConversationMemory:
-    """Per-sender context with a TTL and an LRU cap. Thread-safe."""
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    intent: str
+    county: str | None = None
+    state: str | None = None
 
-    def __init__(self, ttl_seconds: float = 3600, max_senders: int = 1000) -> None:
+
+class ConversationMemory:
+    """Per-sender context with a TTL and an LRU cap. Thread-safe.
+
+    With ``store`` set, contexts survive restarts: they are saved as JSON keyed by a SHA-256
+    hash of the sender address, holding only county, state, comparison, year, disaster and
+    program filters (never message text).
+    """
+
+    def __init__(self, ttl_seconds: float = 3600, max_senders: int = 1000, store: Path | None = None) -> None:
         self.ttl_seconds = ttl_seconds
         self.max_senders = max_senders
+        self.store = Path(store) if store else None
         self._data: OrderedDict[str, ConversationContext] = OrderedDict()
         self._lock = threading.Lock()
+        self._load()
+
+    @staticmethod
+    def _key(sender: str) -> str:
+        return hashlib.sha256(sender.encode()).hexdigest()[:32]
 
     def get(self, sender: str) -> ConversationContext:
         with self._lock:
-            ctx = self._data.get(sender)
+            ctx = self._data.get(self._key(sender))
             if ctx is None or time.time() - ctx.updated_at > self.ttl_seconds:
                 return ConversationContext()
-            self._data.move_to_end(sender)
+            self._data.move_to_end(self._key(sender))
             return replace(ctx, compare=list(ctx.compare))
 
     def put(self, sender: str, ctx: ConversationContext) -> None:
         with self._lock:
             ctx.updated_at = time.time()
-            self._data[sender] = ctx
-            self._data.move_to_end(sender)
+            self._data[self._key(sender)] = ctx
+            self._data.move_to_end(self._key(sender))
             while len(self._data) > self.max_senders:
                 self._data.popitem(last=False)
+            self._save()
 
     def reset(self, sender: str) -> None:
         with self._lock:
-            self._data.pop(sender, None)
+            if self._data.pop(self._key(sender), None) is not None:
+                self._save()
 
     def __len__(self) -> int:
         return len(self._data)
+
+    # -- persistence ------------------------------------------------------------------
+
+    def _save(self) -> None:
+        if not self.store:
+            return
+        rows = {k: _ctx_to_json(c) for k, c in self._data.items()}
+        try:
+            self.store.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.store.with_suffix(".tmp")
+            tmp.write_text(json.dumps(rows))
+            tmp.replace(self.store)
+        except OSError as exc:  # memory still works in-process
+            log.warning("could not save conversation memory: %s", type(exc).__name__)
+
+    def _load(self) -> None:
+        if not self.store:
+            return
+        try:
+            rows = json.loads(self.store.read_text())
+        except (OSError, ValueError):
+            return
+        now = time.time()
+        loaded = []
+        for key, raw in rows.items() if isinstance(rows, dict) else []:
+            ctx = _ctx_from_json(raw)
+            if ctx and now - ctx.updated_at <= self.ttl_seconds:
+                loaded.append((key, ctx))
+        for key, ctx in sorted(loaded, key=lambda kv: kv[1].updated_at)[-self.max_senders:]:
+            self._data[key] = ctx
+
+
+def _ctx_to_json(c: ConversationContext) -> dict:
+    return {"county": c.county, "state": c.state, "compare": c.compare, "since_year": c.since_year,
+            "disaster": ({"label": c.disaster.label, "numbers": sorted(c.disaster.disaster_numbers)}
+                         if c.disaster else None),
+            "program": c.program, "updated_at": c.updated_at}
+
+
+def _ctx_from_json(raw: object) -> ConversationContext | None:
+    if not isinstance(raw, dict):
+        return None
+    try:
+        d = raw.get("disaster")
+        program = raw.get("program")
+        return ConversationContext(
+            county=raw.get("county"), state=raw.get("state"), compare=list(raw.get("compare") or []),
+            since_year=int(raw.get("since_year") or DEFAULT_SINCE_YEAR),
+            disaster=DisasterFilter(str(d["label"]), frozenset(int(n) for n in d["numbers"])) if d else None,
+            program=program if program in ("IA", "PA", "HM") else None,
+            updated_at=float(raw["updated_at"]),
+        )
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 class AidAtlas:
@@ -91,20 +173,32 @@ class AidAtlas:
     ) -> None:
         self.repo = repository
         self.population = population or BundledPopulation()
-        self.memory = memory or ConversationMemory()
+        self.memory = memory if memory is not None else ConversationMemory()
         self.narrator = narrator
 
     @classmethod
-    def from_settings(cls, settings: Settings | None = None) -> AidAtlas:
+    def from_settings(cls, settings: Settings | None = None, *, persistent: bool = False) -> AidAtlas:
+        """``persistent=True`` (the agent) keeps per-sender memory in the state dir across restarts."""
         settings = settings or Settings.from_env()
         client = OpenFemaClient(settings.cache_dir, offline=settings.offline)
         population = CensusPopulation(settings.census_cache_dir, offline=settings.offline)
-        return cls(AidRepository(client), population, narrator=Narrator(settings))
+        memory = ConversationMemory(store=settings.state_dir / "memory.json" if persistent else None)
+        repo = AidRepository(client, reply_budget=settings.reply_budget_seconds or None)
+        return cls(repo, population, memory=memory, narrator=Narrator(settings))
 
     # -- main entry ------------------------------------------------------------------
 
     def respond(self, sender: str, text: str) -> str:
+        return self.answer(sender, text).text
+
+    def answer(self, sender: str, text: str) -> Reply:
+        """Answer plus what may be logged or counted about it (intent, county, state; never the text)."""
         q = parse(text)
+        reply = self._respond(sender, q)
+        ctx = self.memory.get(sender)
+        return Reply(reply, q.intent.value, ctx.county, ctx.state)
+
+    def _respond(self, sender: str, q: ParsedQuery) -> str:
         if q.intent == Intent.GREETING:
             return profile.GREETING
         if q.intent == Intent.THANKS:
@@ -280,6 +374,9 @@ class AidAtlas:
         return f"_Summary (LLM-written from the figures below):_ {lead}\n\n{body}"
 
     def _no_data(self, ctx: ConversationContext, data: StateData) -> str:
+        if is_warming(data.provenance):
+            return (f"I'm still fetching live OpenFEMA data for {state_name(ctx.state)} (the first question about a "
+                    f"state can take a minute). Ask again shortly for **{area_name(ctx.county, ctx.state)}**.")
         msg = (f"I found no FEMA aid records or declarations for **{area_name(ctx.county, ctx.state)}, {ctx.state}** "
                f"({Filters(ctx.since_year, ctx.disaster, ctx.program).describe()}).")
         if data.any_sample:

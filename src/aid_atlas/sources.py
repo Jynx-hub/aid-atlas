@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import json
 import math
+import threading
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from functools import cache
 from importlib import resources
 from typing import Any
 
-from .models import DatasetProvenance, StateData
+from .models import WARMING_NOTE, DatasetProvenance, StateData
 from .normalize import declarations_from_rows, disaster_years, hma_records, housing_records, pa_records
 from .openfema import OpenFemaClient, OpenFemaError
 
@@ -77,20 +80,75 @@ class AidRepository:
     # OpenFEMA blip doesn't pin a long-running agent to sample numbers until restart.
     DEGRADED_RETRY_SECONDS = 300
 
-    def __init__(self, client: OpenFemaClient | None) -> None:
-        """``client=None`` means sample-only (no live attempts at all)."""
-        self.client = client
-        self._memo: dict[str, tuple[StateData, float]] = {}
+    def __init__(self, client: OpenFemaClient | None, *, reply_budget: float | None = None) -> None:
+        """``client=None`` means sample-only (no live attempts at all).
 
-    def load_state(self, state: str) -> StateData:
+        ``reply_budget`` (seconds): a chat reply waits at most this long for a state that isn't
+        loaded yet. After that it gets the bundled sample (provenance note ``WARMING_NOTE``)
+        while the live load keeps going in the background; the next question gets live data.
+        """
+        self.client = client
+        self.reply_budget = reply_budget
+        self._memo: dict[str, tuple[StateData, float]] = {}
+        self._inflight: dict[str, Future[StateData]] = {}
+        self._waited: dict[str, float] = {}  # state -> when a reply last gave up waiting on it
+        self._lock = threading.Lock()
+        self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="aid-atlas-load")
+
+    @property
+    def online(self) -> bool:
+        return self.client is not None and not self.client.offline
+
+    def load_state(self, state: str, *, wait: bool = False) -> StateData:
+        """The state's data. ``wait=True`` blocks until the live load finishes (used by ``--warm``)."""
         state = state.upper()
-        hit = self._memo.get(state)
-        if hit is None or time.time() >= hit[1]:
+        with self._lock:
+            hit = self._memo.get(state)
+        if hit is not None and time.time() < hit[1]:
+            return hit[0]
+        if wait or not self.online or not self.reply_budget:
+            return self._load_and_memo(state)
+        future = self.prefetch(state)
+        with self._lock:  # a reply already waited a full budget just now: don't stack another wait
+            recently = time.time() - self._waited.get(state, 0.0) < self.reply_budget
+        try:
+            return future.result(timeout=0 if recently else self.reply_budget)
+        except FutureTimeout:
+            with self._lock:
+                self._waited[state] = time.time()
+            if hit is not None:  # an expired degraded load still beats nothing
+                return hit[0]
+            return self._sample_state(state, WARMING_NOTE)
+
+    def prefetch(self, state: str) -> Future[StateData]:
+        """Start loading a state in the background (no-op if loaded or already loading)."""
+        state = state.upper()
+        with self._lock:
+            hit = self._memo.get(state)
+            if hit is not None and time.time() < hit[1]:
+                done: Future[StateData] = Future()
+                done.set_result(hit[0])
+                return done
+            future = self._inflight.get(state)
+            if future is None:
+                future = self._inflight[state] = self._pool.submit(self._load_and_memo, state)
+            return future
+
+    def _load_and_memo(self, state: str) -> StateData:
+        try:
             data = self._load(state)
-            online = self.client is not None and not self.client.offline
-            expires = time.time() + self.DEGRADED_RETRY_SECONDS if online and data.any_sample else math.inf
-            hit = self._memo[state] = (data, expires)
-        return hit[0]
+            expires = time.time() + self.DEGRADED_RETRY_SECONDS if self.online and data.any_sample else math.inf
+            with self._lock:
+                self._memo[state] = (data, expires)
+            return data
+        finally:
+            with self._lock:
+                self._inflight.pop(state, None)
+
+    def _sample_state(self, state: str, note: str) -> StateData:
+        raw = {dataset: sample_rows(dataset, state) for dataset in DATASET_ORDER}
+        prov = {dataset: DatasetProvenance(dataset, "sample", note=note) for dataset in DATASET_ORDER}
+        return build_state_data(state, raw, prov)
 
     def _load(self, state: str) -> StateData:
         raw: dict[str, list[dict[str, Any]]] = {}

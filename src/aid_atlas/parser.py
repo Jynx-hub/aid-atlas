@@ -207,7 +207,7 @@ def _parse_rest(msg: str, since: int | None, counties: list[str], state: str | N
         disaster_text = named.name
 
     sm = _SWITCH_RE.match(msg)
-    if sm and not counties:
+    if sm and not counties and not (named and find_named(sm.group(1))):  # "what about the 2021 freeze?"
         target_county, target_state = _target(sm.group(1))
         if target_county:
             return ParsedQuery(Intent.SUMMARY, county=target_county, state=target_state,

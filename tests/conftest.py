@@ -13,6 +13,7 @@ def _offline_env(monkeypatch, tmp_path):
     """Every test runs offline with an empty, throwaway cache and no LLM config."""
     monkeypatch.setenv("AID_ATLAS_OFFLINE", "1")
     monkeypatch.setenv("AID_ATLAS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("AID_ATLAS_STATE_DIR", str(tmp_path / "state"))
     for var in ("AID_ATLAS_NARRATION", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL",
                 "AGENT_SEED_PHRASE", "AGENT_MAILBOX"):
         monkeypatch.delenv(var, raising=False)

@@ -16,8 +16,9 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 - [ ] `make warm STATE=TX` on the agent host; time it; check per-dataset provenance says live.
 - [ ] Spot-check Travis/Harris totals against OpenFEMA's own dashboards; write findings in README caveats.
 - [ ] Check HmaSubapplications status values seen live; adjust the excluded-status list if needed.
-- [ ] Add a progress log and a per-request timeout budget so a cold cache doesn't stall a chat reply
+- [x] Add a progress log and a per-request timeout budget so a cold cache doesn't stall a chat reply
       (answer from sample with a "fetching live data" note, finish warming in the background).
+      (`make warm` prints per-dataset provenance; agent logs intent/state/county/ms per answer.)
 
 ## Day 3: Coverage
 - [x] Census population adapter (all counties, all states) behind `PopulationAdapter`; keep the bundled table as fallback.
@@ -32,9 +33,11 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 - [ ] Optional narration: test against a cheap OpenAI-compatible model (ask Steven before any paid call).
 
 ## Day 5: Hardening
-- [ ] Rate limiting / concurrency guard in the agent; per-sender memory persistence (agent storage) across restarts.
+- [x] Rate limiting / concurrency guard in the agent; per-sender memory persistence (agent storage) across restarts.
+- [x] Privacy-safe usage counter (questions, distinct hashed senders, intents; no content) + `make usage` report.
 - [ ] Parser fuzz tests from real phrasing (ask 3 friends for 20 questions each).
-- [ ] Logging that never includes message content beyond county/intent.
+      Fuzz harness + 52-phrase corpus done (`tests/test_parser_fuzz.py`); still needs the real questions from people.
+- [x] Logging that never includes message content beyond county/intent.
 
 ## Day 6: Demo assets
 - [ ] 2-minute video: ASI:One search → hire Aid Atlas → Travis question → compare Harris → just Uri.

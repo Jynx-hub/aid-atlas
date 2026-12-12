@@ -2,7 +2,7 @@ UV      ?= $(HOME)/.local/bin/uv
 PY      := .venv/bin/python
 STATE   ?= TX
 
-.PHONY: venv test demo chat run-agent agent-smoke warm sample-data population-data clean
+.PHONY: venv test demo chat run-agent agent-smoke warm usage sample-data population-data clean
 
 venv: .venv/.installed
 
@@ -35,6 +35,10 @@ agent-smoke: venv
 ## Fetch + cache live OpenFEMA data for a state (free public API; can take minutes)
 warm: venv
 	$(PY) -m aid_atlas.cli --warm $(STATE)
+
+## Usage counts recorded by the agent: questions, distinct senders, intents (no message content)
+usage: venv
+	$(PY) -m aid_atlas.cli --usage
 
 ## Rebuild the bundled illustrative sample dataset
 sample-data: venv

@@ -16,6 +16,30 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### Hardening: reply budget, rate limit, persistent memory, usage counter, quiet logs, fuzz tests
+- **Reply time budget:** a question about a state that isn't cached waits at most 10 s
+  (`AID_ATLAS_REPLY_BUDGET_SECONDS`), then answers from the sample with a clear "fetching live
+  OpenFEMA data in the background, ask again in a minute" note while the live load finishes in
+  a background thread. Follow-ups don't stack another wait. The agent pre-warms Texas at startup.
+  `--warm` still blocks until done.
+- **Rate limit + concurrency guard** (`SenderGuard`): 12 questions per sender per minute, one
+  sender's messages answered in order (fixes the get/put race on memory the review noted), max 4
+  lookups at once. Over the limit, the sender gets a polite "wait N seconds" reply.
+- **Per-sender memory survives restarts** (agent only): `.state/memory.json`, keyed by a SHA-256
+  hash of the sender address, storing only county/state/comparison/year/disaster/program.
+- **Usage counter** (`usage.py`, `make usage`): per-day questions, distinct senders (salted
+  hashes) and intents. No message text, counties or addresses are stored. Counts only agent
+  traffic, not the CLI or demo.
+- **Logging:** one line per answer with intent, state, county and ms; errors log the exception
+  type only. A test checks that message text never reaches the logs.
+- **Parser fuzz tests:** a 52-phrase corpus of realistic questions with expected intents,
+  10 mutations each (case, spacing, emoji, typos, dropped letters, long padding) and 300 random
+  junk inputs through the full engine. It caught one bug, fixed here: *what about the 2021
+  freeze?* was read as a county named "Freeze".
+- Fixed: an empty `ConversationMemory` passed to `AidAtlas` was silently replaced (it is falsy
+  because it has `__len__`).
+- Tests: `tests/test_hardening.py`, `tests/test_parser_fuzz.py`.
+
 ### Findability and trust: Agentverse profile, greeting, limitations
 - **Agentverse profile text** in one place (`profile.py`): display name, a user-facing
   description, 16 keywords and 5 example prompts. The agent now publishes that description,

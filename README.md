@@ -36,6 +36,7 @@ make test        # pytest, fully offline
 make demo        # scripted offline conversation: Travis -> compare Harris -> just Winter Storm Uri
 make chat        # interactive local chat (python -m aid_atlas.cli)
 make run-agent   # start the uAgent locally (no Agentverse registration); Ctrl-C to stop
+make usage       # usage counts the agent recorded (no message content)
 ```
 
 `make warm STATE=TX` fetches and caches live OpenFEMA data for a state, so later questions
@@ -102,11 +103,31 @@ src/aid_atlas/
   population.py  PopulationAdapter: CensusPopulation (Census county file, cached) + BundledPopulation fallback
   counties.py    county FIPS matching: CountyIndex (official names + FIPS), AreaKeys (one key per county)
   narration.py   optional provider-agnostic LLM lead paragraph (OFF by default)
-  agent.py       uAgents wrapper + chat protocol (the only module importing uagents)
-  cli.py         local chat / demo / cache warm-up
+  profile.py     user-facing words: Agentverse description, keywords, example prompts, greeting, help, limits
+  usage.py       privacy-safe usage counter (questions, distinct hashed senders, intents; no content)
+  agent.py       uAgents wrapper + chat protocol (the only module importing uagents): dedupe,
+                 per-sender rate limit + ordering, concurrency cap, content-free logs, usage counts
+  cli.py         local chat / demo / cache warm-up / usage report
 ```
 
 Everything except `agent.py` is plain Python, so it is testable offline.
+
+### Reliability and privacy (agent)
+
+- **Reply budget:** a question about a state that isn't cached yet waits at most 10 s. After that it
+  is answered from the bundled sample with a "fetching live data in the background" note, while
+  the live load finishes in a background thread; the next question gets live numbers. The agent
+  also pre-warms Texas at startup.
+- **Rate limit and ordering:** each sender gets up to 12 questions a minute, answered one at a time
+  in order (so quick follow-ups can't race on the same memory); at most 4 lookups run at once.
+  A redelivered message (same `msg_id`) is answered once.
+- **Memory across restarts:** the agent saves each sender's current county and filters to
+  `.state/memory.json`, keyed by a SHA-256 hash of the sender address (1-hour TTL). Never message text.
+- **Usage counter:** `.state/usage.json` holds per-day counts of questions, distinct senders (salted
+  hashes) and intents, nothing else. `make usage` prints a report, so real usage can be shown
+  without storing what anyone asked.
+- **Logs** carry only the intent, state, county and timing (`answered intent=summary state=TX
+  county=Travis ms=4`). Errors log the exception type, never the message.
 
 ### Optional LLM narration (off by default)
 
@@ -199,6 +220,11 @@ wait well:
 | `AGENT_MAILBOX` | `1` = connect to Agentverse via mailbox (requires the seed) |
 | `AGENT_PORT` | agent HTTP port (default 8001) |
 | `AID_ATLAS_NARRATION`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | optional narration |
+| `AID_ATLAS_STATE_DIR` | agent memory + usage counts (default `.state/`, git-ignored; no message text) |
+| `AID_ATLAS_REPLY_BUDGET_SECONDS` | max wait for a state's live data before answering from the sample with a "fetching live data" note (default 10; `0` = always wait) |
+| `AID_ATLAS_RATE_PER_MINUTE` | per-sender message limit in the agent (default 12) |
+| `AID_ATLAS_MAX_CONCURRENT` | lookups running at once in the agent (default 4) |
+| `AID_ATLAS_PREWARM` | states fetched in the background at agent startup (default `TX`; empty = none) |
 
 There is no `.env` loading on purpose. Export the variables in your shell or your process manager.
 

@@ -7,8 +7,9 @@ build/
 dist/
 .pytest_cache/
 
-# Local data / caches
+# Local data / caches / agent state (memory + usage counts, no message text)
 .cache/
+.state/
 *.db
 
 # Secrets: never commit env files (.env.example is the only exception)

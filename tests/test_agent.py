@@ -56,7 +56,7 @@ def test_start_session_gets_help_and_end_session_clears_memory(atlas):
 
 
 def test_handler_survives_engine_errors(atlas, monkeypatch):
-    monkeypatch.setattr(atlas, "respond", lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
+    monkeypatch.setattr(atlas, "answer", lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
     ctx = FakeCtx()
     asyncio.run(handle_chat_message(ctx, "s", _chat(TextContent(text="hi")), atlas))
     assert "something went wrong" in ctx.sent[-1][1].text()
@@ -85,7 +85,8 @@ def _check_local_agent(atlas):
 
 
 def test_cli_demo_runs_offline_and_exits(tmp_path):
-    env = {"AID_ATLAS_OFFLINE": "1", "AID_ATLAS_CACHE_DIR": str(tmp_path), "PATH": "/usr/bin:/bin"}
+    env = {"AID_ATLAS_OFFLINE": "1", "AID_ATLAS_CACHE_DIR": str(tmp_path), "AID_ATLAS_STATE_DIR": str(tmp_path / "s"),
+           "PATH": "/usr/bin:/bin"}
     proc = subprocess.run([sys.executable, "-m", "aid_atlas.cli", "--demo"], capture_output=True,
                           text=True, env=env, timeout=120)
     assert proc.returncode == 0, proc.stderr

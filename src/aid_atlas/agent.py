@@ -19,7 +19,8 @@ import asyncio
 import logging
 import os
 import threading
-from collections import OrderedDict
+import time
+from collections import OrderedDict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -38,7 +39,8 @@ from uagents_core.contrib.protocols.chat import (
 
 from . import profile
 from .config import PROJECT_ROOT, Settings
-from .engine import AidAtlas
+from .engine import AidAtlas, Reply
+from .usage import UsageCounter
 
 log = logging.getLogger("aid_atlas.agent")
 
@@ -80,6 +82,62 @@ class SeenMessages:
 SEEN = SeenMessages()
 
 
+class SenderGuard:
+    """Per-sender rate limit and one-at-a-time answering, plus a cap on concurrent engine calls.
+
+    One sender's messages are answered in order (so two quick follow-ups can't race on the same
+    conversation memory), at most ``rate_per_minute`` per sender per minute, and at most
+    ``max_concurrent`` lookups run at once across all senders.
+    """
+
+    MAX_TRACKED = 10_000
+
+    def __init__(self, rate_per_minute: int = 12, max_concurrent: int = 4, window: float = 60.0) -> None:
+        self.rate_per_minute = rate_per_minute
+        self.max_concurrent = max_concurrent
+        self.window = window
+        self._hits: dict[str, deque[float]] = {}
+        self._locks: dict[str, asyncio.Lock] = {}
+        self._slots: asyncio.Semaphore | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+
+    def retry_after(self, sender: str, now: float | None = None) -> float:
+        """0 if this message may be answered (and counts it), else seconds until it may."""
+        now = time.monotonic() if now is None else now
+        hits = self._hits.setdefault(sender, deque())
+        while hits and now - hits[0] >= self.window:
+            hits.popleft()
+        if len(hits) >= self.rate_per_minute:
+            return self.window - (now - hits[0])
+        hits.append(now)
+        if len(self._hits) > self.MAX_TRACKED:  # forget idle senders
+            for key in [k for k, v in self._hits.items() if not v or now - v[-1] >= self.window]:
+                del self._hits[key]
+        return 0.0
+
+    def _bind(self) -> None:
+        loop = asyncio.get_running_loop()
+        if loop is not self._loop:  # asyncio primitives belong to one event loop
+            self._loop, self._locks = loop, {}
+            self._slots = asyncio.Semaphore(self.max_concurrent)
+
+    def sender_lock(self, sender: str) -> asyncio.Lock:
+        self._bind()
+        if len(self._locks) > self.MAX_TRACKED:
+            self._locks = {k: v for k, v in self._locks.items() if v.locked()}
+        return self._locks.setdefault(sender, asyncio.Lock())
+
+    def slot(self) -> asyncio.Semaphore:
+        self._bind()
+        assert self._slots is not None
+        return self._slots
+
+
+def rate_limited_text(seconds: float) -> str:
+    return (f"You're sending questions faster than I can answer them well. Please wait about "
+            f"{max(1, round(seconds))} seconds and ask again.")
+
+
 def make_reply(text: str) -> ChatMessage:
     return ChatMessage(
         timestamp=datetime.now(timezone.utc),
@@ -89,11 +147,13 @@ def make_reply(text: str) -> ChatMessage:
 
 
 async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: AidAtlas,
-                              seen: SeenMessages | None = None) -> None:
+                              seen: SeenMessages | None = None, guard: SenderGuard | None = None,
+                              usage: UsageCounter | None = None) -> None:
     """Ack, answer each text item, and end the session if the client asked to.
 
     ``ctx`` only needs ``send`` and ``logger``, so tests pass a fake context. A message
     redelivered with the same ``msg_id`` is acknowledged again but not answered twice.
+    Logs carry the intent, state and county only, never the message text.
     """
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc),
                                                acknowledged_msg_id=msg.msg_id))
@@ -110,23 +170,49 @@ async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: A
             end_session = True
     if not texts and not end_session and any(isinstance(c, TextContent) for c in msg.content):
         texts.append("help")  # blank text: answer with help instead of a silent ack
+    if texts and guard is not None:
+        wait = guard.retry_after(sender)
+        if wait > 0:
+            ctx.logger.info("rate-limited a sender")
+            if usage is not None:
+                usage.record(sender, "rate_limited")
+            await ctx.send(sender, make_reply(rate_limited_text(wait)))
+            return
+    if guard is None:
+        await _answer_all(ctx, sender, texts, end_session, engine, usage)
+        return
+    async with guard.sender_lock(sender):  # one sender's messages are answered in order
+        async with guard.slot():  # and only so many lookups run at once
+            await _answer_all(ctx, sender, texts, end_session, engine, usage)
+
+
+async def _answer_all(ctx: Any, sender: str, texts: list[str], end_session: bool, engine: AidAtlas,
+                      usage: UsageCounter | None) -> None:
     for text in texts:
+        started = time.monotonic()
         try:
-            reply = await asyncio.to_thread(engine.respond, sender, text)
-        except Exception:  # never leave the user hanging
-            ctx.logger.exception("aid-atlas failed to answer")
-            reply = "Sorry, something went wrong while looking that up. Please try again in a moment."
-        await ctx.send(sender, make_reply(reply))
+            result = await asyncio.to_thread(engine.answer, sender, text)
+        except Exception as exc:  # never leave the user hanging; log the error type, not the text
+            ctx.logger.error(f"aid-atlas failed to answer: {type(exc).__name__}")
+            result = Reply("Sorry, something went wrong while looking that up. Please try again in a moment.",
+                           "error")
+        ms = (time.monotonic() - started) * 1000
+        ctx.logger.info(f"answered intent={result.intent} state={result.state or '-'} "
+                        f"county={result.county or '-'} ms={ms:.0f}")
+        if usage is not None:
+            usage.record(sender, result.intent)
+        await ctx.send(sender, make_reply(result.text))
     if end_session:  # after answering, so "compare Harris" + EndSession still uses the context
         engine.memory.reset(sender)
 
 
-def build_protocol(engine: AidAtlas) -> Protocol:
+def build_protocol(engine: AidAtlas, guard: SenderGuard | None = None,
+                   usage: UsageCounter | None = None) -> Protocol:
     proto = Protocol(spec=chat_protocol_spec)
 
     @proto.on_message(ChatMessage)
     async def on_chat(ctx: Context, sender: str, msg: ChatMessage) -> None:
-        await handle_chat_message(ctx, sender, msg, engine)
+        await handle_chat_message(ctx, sender, msg, engine, guard=guard, usage=usage)
 
     @proto.on_message(ChatAcknowledgement)
     async def on_ack(ctx: Context, sender: str, msg: ChatAcknowledgement) -> None:
@@ -137,7 +223,10 @@ def build_protocol(engine: AidAtlas) -> Protocol:
 
 def build_agent(engine: AidAtlas | None = None, env: dict[str, str] | None = None) -> Agent:
     env = dict(os.environ) if env is None else env
-    engine = engine or AidAtlas.from_settings(Settings.from_env(env))
+    settings = Settings.from_env(env)
+    engine = engine or AidAtlas.from_settings(settings, persistent=True)
+    guard = SenderGuard(settings.rate_per_minute, settings.max_concurrent)
+    usage = UsageCounter(settings.state_dir / "usage.json")
     port = int(env.get("AGENT_PORT", "8001"))
     seed = env.get("AGENT_SEED_PHRASE", "").strip()
     mailbox = bool(seed) and env.get("AGENT_MAILBOX", "").strip().lower() in {"1", "true", "yes", "on"}
@@ -162,7 +251,7 @@ def build_agent(engine: AidAtlas | None = None, env: dict[str, str] | None = Non
             mark_inactive_on_shutdown=False,
             **common,
         )
-    agent.include(build_protocol(engine), publish_manifest=mailbox)
+    agent.include(build_protocol(engine, guard, usage), publish_manifest=mailbox)
 
     @agent.on_event("startup")
     async def announce(ctx: Context) -> None:
@@ -171,6 +260,10 @@ def build_agent(engine: AidAtlas | None = None, env: dict[str, str] | None = Non
         if not mailbox:
             ctx.logger.info("Local mode: chat with `python -m aid_atlas.cli`, or set AGENT_SEED_PHRASE + "
                             "AGENT_MAILBOX=1 to connect to Agentverse (see README).")
+        if engine.repo.online:  # warm the cache so the first real question is answered from live data
+            for state in settings.prewarm_states:
+                engine.repo.prefetch(state)
+            ctx.logger.info(f"pre-warming live data for: {', '.join(settings.prewarm_states) or 'none'}")
 
     return agent
 

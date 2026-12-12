@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from .analysis import MIN_POPULATION_PER_PERSON, Breakdown, CountySummary, Ranking
 from .disasters import name_for
 from .geo import area_name, state_name
-from .models import PROGRAM_LABELS, PROGRAM_NAMES, PROGRAMS, DatasetProvenance, Declaration, Filters
+from .models import WARMING_NOTE, PROGRAM_LABELS, PROGRAM_NAMES, PROGRAMS, DatasetProvenance, Declaration, Filters
 from .openfema import DATASETS, DISASTER_PAGE_URL
 
 # Honest but small: one italic line under the headline, plus "(sample)" in the table header.
@@ -70,7 +70,17 @@ def any_sample(provenance: Mapping[str, DatasetProvenance]) -> bool:
     return any(p.is_sample for p in provenance.values())
 
 
+WARMING_TEXT = ("_Fetching live OpenFEMA data for this state in the background, so these are SAMPLE figures "
+                "for now (illustrative, not real FEMA totals). Ask again in a minute for live numbers._")
+
+
+def is_warming(provenance: Mapping[str, DatasetProvenance]) -> bool:
+    return any(p.note == WARMING_NOTE for p in provenance.values())
+
+
 def sample_note(provenance: Mapping[str, DatasetProvenance]) -> list[str]:
+    if is_warming(provenance):
+        return [WARMING_TEXT, ""]
     if all_sample(provenance):
         return [SAMPLE_NOTE, ""]
     if any_sample(provenance):

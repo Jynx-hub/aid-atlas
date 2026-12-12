@@ -17,6 +17,8 @@ PROGRAM_LABELS: dict[str, str] = {
 }
 
 ProvenanceKind = Literal["live", "live-cache", "sample"]
+# Provenance note on sample data served while the live load is still running (reply budget hit).
+WARMING_NOTE = "fetching live data in the background"
 
 
 @dataclass(frozen=True)
