@@ -57,7 +57,7 @@ def _decl_line(d: Declaration) -> str:
 def _rank_line(s: CountySummary) -> str:
     st = state_name(s.state)
     if s.rank is None:
-        return f"- **Rank:** n/a (no matching aid records for {s.county} County)"
+        return f"- **Rank:** n/a (no matching aid records for {s.area})"
     scope = f"{s.rank_of} {st} counties with aid in the dataset"
     if s.provenance and all(p.is_sample for p in s.provenance.values()):
         scope = f"{s.rank_of} counties in the bundled sample (illustrative; real Texas has 254)"
@@ -66,7 +66,7 @@ def _rank_line(s: CountySummary) -> str:
 
 def render_summary(s: CountySummary) -> str:
     st = state_name(s.state)
-    lines = [f"### {s.county} County, {s.state}: FEMA aid {s.filters.describe()}", ""]
+    lines = [f"### {s.area}, {s.state}: FEMA aid {s.filters.describe()}", ""]
     if any(p.is_sample for p in s.provenance.values()):
         lines += [SAMPLE_BANNER, ""]
     lines += ["| Program | Amount |", "|---|---:|"]
@@ -103,7 +103,7 @@ def render_summary(s: CountySummary) -> str:
 def render_comparison(summaries: list[CountySummary]) -> str:
     first = summaries[0]
     st = state_name(first.state)
-    names = " vs ".join(f"{s.county} County" for s in summaries)
+    names = " vs ".join(s.area for s in summaries)
     lines = [f"### {names}, {first.state}: FEMA aid {first.filters.describe()}", ""]
     if any(p.is_sample for s in summaries for p in s.provenance.values()):
         lines += [SAMPLE_BANNER, ""]

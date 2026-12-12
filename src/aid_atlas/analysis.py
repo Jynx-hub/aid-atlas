@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from .geo import county_key
+from .geo import area_name, county_key, is_tribal_area
 from .models import PROGRAMS, AidRecord, Declaration, DatasetProvenance, Filters, StateData
 from .population import PopulationAdapter
 
@@ -32,6 +32,11 @@ class CountySummary:
     provenance: dict[str, DatasetProvenance] = field(default_factory=dict)
     undated_excluded: float = 0.0
     unmatched_excluded: float = 0.0  # rows naming places that aren't designated areas of this state
+
+    @property
+    def area(self) -> str:
+        """Display name with the right area word: 'Travis County', 'Orleans Parish'."""
+        return area_name(self.county, self.state)
 
     @property
     def total(self) -> float:
@@ -96,6 +101,13 @@ def valid_area_keys(data: StateData) -> set[str] | None:
     return keys or None
 
 
+def tribal_keys(data: StateData) -> set[str]:
+    """Designated tribal areas: real aid recipients, but not counties, so never ranked as one."""
+    keys = {county_key(d.county) for d in data.declarations if d.county and d.is_tribal}
+    keys |= {county_key(r.county) for r in data.records if is_tribal_area(r.county)}
+    return keys
+
+
 def _attributable(r: AidRecord, valid: set[str] | None) -> bool:
     return r.county == "Statewide" or valid is None or county_key(r.county) in valid
 
@@ -150,7 +162,8 @@ def summarize(data: StateData, county: str, f: Filters, population: PopulationAd
         if county_key(r.county) == key:
             by_program[r.program] += r.amount
 
-    totals = county_totals(data.records, f, valid)
+    tribal = tribal_keys(data)
+    totals = {k: v for k, v in county_totals(data.records, f, valid).items() if k not in tribal}
     ranked = sorted((v for v in totals.values() if v > 0), reverse=True)
     mine = totals.get(key, 0.0)
     rank = (1 + sum(1 for v in ranked if v > mine)) if mine > 0 else None

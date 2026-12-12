@@ -11,6 +11,7 @@ Everything is normalized to a bare display name ("Travis") and a match key ("tra
 from __future__ import annotations
 
 import re
+import unicodedata
 
 STATES: dict[str, str] = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas",
@@ -71,11 +72,42 @@ def _cap(word: str) -> str:
     return low.capitalize()
 
 
+def fold_accents(text: str) -> str:
+    """'Doña Ana' -> 'Dona Ana', 'Trávis' -> 'Travis'."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
 def county_key(raw: str | None) -> str:
-    """Match key: case/punctuation-insensitive, 'St.' == 'Saint'."""
-    name = clean_county(raw).lower()
+    """Match key: case/accent/punctuation-insensitive, 'St.' == 'Saint'."""
+    name = fold_accents(clean_county(raw)).lower()
+    name = re.sub(r"\bsainte\b", "ste", name)
     name = re.sub(r"\bsaint\b", "st", name)
     return re.sub(r"[^a-z0-9]", "", name)
+
+
+# What each state calls its county-level areas when no better source says otherwise.
+AREA_WORDS: dict[str, str] = {"LA": "Parish", "AK": "Borough", "PR": "Municipio"}
+_HAS_AREA_WORD_RE = re.compile(
+    r"\b(county|parish|borough|census area|municipality|municipio|city)\b\)?\s*$", re.IGNORECASE
+)
+
+
+def area_name(county: str, state: str) -> str:
+    """'Orleans', 'LA' -> 'Orleans Parish'; 'Travis', 'TX' -> 'Travis County'."""
+    if _HAS_AREA_WORD_RE.search(county):
+        return county
+    return f"{county} {AREA_WORDS.get(state.upper(), 'County')}"
+
+
+# Tribal designated areas appear in FEMA declarations next to counties (fipsCountyCode "000").
+_TRIBAL_RE = re.compile(r"\b(tribes?|tribal|pueblo|reservation|rancheria|band of)\b", re.IGNORECASE)
+
+
+def is_tribal_area(raw: str | None, fips_county: str | None = None) -> bool:
+    """'Alabama Coushatta Tribe of Texas', 'Kickapoo Reservation', or any area with county FIPS 000."""
+    if fips_county is not None and fips_county.strip() in {"0", "00", "000"}:
+        return True
+    return bool(raw and _TRIBAL_RE.search(raw))
 
 
 def is_county_area(raw: str | None) -> bool:

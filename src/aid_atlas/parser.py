@@ -158,7 +158,8 @@ def _same(a: str, b: str) -> bool:
 
 
 def _words(s: str) -> list[str]:
-    return re.findall(r"[A-Za-z][A-Za-z.'\-]*", s)
+    # Unicode letters, so "Doña Ana" / "Trávis" stay whole words (accents fold in county_key)
+    return re.findall(r"[^\W\d_](?:[^\W\d_]|[.'\-])*", s)
 
 
 def _counties_with_keyword(msg: str) -> list[str]:

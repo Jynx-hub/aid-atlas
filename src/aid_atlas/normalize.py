@@ -49,6 +49,8 @@ def declarations_from_rows(rows: Iterable[dict[str, Any]]) -> list[Declaration]:
             continue
         state = str(r.get("state", "")).upper()
         dtype = str(r.get("declarationType", "")).upper()
+        fs, fc = str(r.get("fipsStateCode") or "").strip(), str(r.get("fipsCountyCode") or "").strip()
+        fips = f"{fs.zfill(2)}{fc.zfill(3)}" if fs.isdigit() and fc.isdigit() else None
         out.append(
             Declaration(
                 disaster_number=number,
@@ -59,6 +61,7 @@ def declarations_from_rows(rows: Iterable[dict[str, Any]]) -> list[Declaration]:
                 declaration_date=when,
                 incident_type=str(r.get("incidentType", "")),
                 title=str(r.get("declarationTitle", "")).strip(),
+                fips=fips,
             )
         )
     return out

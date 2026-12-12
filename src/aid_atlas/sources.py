@@ -26,7 +26,7 @@ LIVE_QUERIES: dict[str, tuple[str, list[str]]] = {
     "declarations": (
         "state eq '{st}' and declarationDate ge '" + DECLARATIONS_SINCE + "'",
         ["femaDeclarationString", "disasterNumber", "state", "declarationType", "declarationDate",
-         "incidentType", "declarationTitle", "designatedArea"],
+         "incidentType", "declarationTitle", "designatedArea", "fipsStateCode", "fipsCountyCode"],
     ),
     "housing_owners": ("state eq '{st}'", ["disasterNumber", "state", "county", "totalApprovedIhpAmount"]),
     "housing_renters": ("state eq '{st}'", ["disasterNumber", "state", "county", "totalApprovedIhpAmount"]),

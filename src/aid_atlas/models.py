@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
+from .geo import is_tribal_area
+
 Program = Literal["IA", "PA", "HM"]
 PROGRAMS: tuple[Program, ...] = ("IA", "PA", "HM")
 PROGRAM_LABELS: dict[str, str] = {
@@ -27,6 +29,12 @@ class Declaration:
     declaration_date: date
     incident_type: str
     title: str
+    fips: str | None = None  # 5-digit state+county FIPS when the source gives one ("48453")
+
+    @property
+    def is_tribal(self) -> bool:
+        """Tribal designated areas (FIPS county "000") are not counties: no county rank for them."""
+        return is_tribal_area(self.county, self.fips[2:] if self.fips else None)
 
 
 @dataclass(frozen=True)

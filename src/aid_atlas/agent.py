@@ -18,6 +18,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
+from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -53,6 +55,29 @@ class LocalOnlyRegistration(AgentRegistrationPolicy):
         return None
 
 
+class SeenMessages:
+    """Small LRU of (sender, msg_id): a redelivered ChatMessage is acked again but answered once."""
+
+    def __init__(self, max_size: int = 4096) -> None:
+        self.max_size = max_size
+        self._seen: OrderedDict[tuple[str, str], None] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def first_time(self, sender: str, msg_id: Any) -> bool:
+        key = (sender, str(msg_id))
+        with self._lock:
+            if key in self._seen:
+                self._seen.move_to_end(key)
+                return False
+            self._seen[key] = None
+            while len(self._seen) > self.max_size:
+                self._seen.popitem(last=False)
+            return True
+
+
+SEEN = SeenMessages()
+
+
 def make_reply(text: str) -> ChatMessage:
     return ChatMessage(
         timestamp=datetime.now(timezone.utc),
@@ -61,13 +86,17 @@ def make_reply(text: str) -> ChatMessage:
     )
 
 
-async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: AidAtlas) -> None:
+async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: AidAtlas,
+                              seen: SeenMessages | None = None) -> None:
     """Ack, answer each text item, and end the session if the client asked to.
 
-    ``ctx`` only needs ``send`` and ``logger``, so tests pass a fake context.
+    ``ctx`` only needs ``send`` and ``logger``, so tests pass a fake context. A message
+    redelivered with the same ``msg_id`` is acknowledged again but not answered twice.
     """
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc),
                                                acknowledged_msg_id=msg.msg_id))
+    if not (seen or SEEN).first_time(sender, msg.msg_id):
+        return
     texts: list[str] = []
     end_session = False
     for item in msg.content:

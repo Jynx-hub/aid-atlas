@@ -17,7 +17,7 @@ from .analysis import known_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
 from .disasters import resolve_disaster
 from .formatter import METHODOLOGY, render_comparison, render_summary, sources_block
-from .geo import county_key, state_name
+from .geo import area_name, county_key, state_name
 from .models import DisasterFilter, Filters, StateData
 from .narration import Narrator
 from .openfema import OpenFemaClient
@@ -156,7 +156,7 @@ class AidAtlas:
                         f"then say *compare {q.compare_county}*.")
             if q.compare_state and q.compare_state != new.state:
                 return (f"I compare counties within one state for now ({state_name(new.state)}). "
-                        f"Try a {state_name(new.state)} county, or ask about {q.compare_county} County on its own.")
+                        f"Try a {state_name(new.state)} county, or ask about {area_name(q.compare_county, q.compare_state)} on its own.")
             if county_key(q.compare_county) == county_key(new.county):
                 return f"That's the county we're already looking at ({new.county})."
             new.compare = [q.compare_county]
@@ -239,7 +239,7 @@ class AidAtlas:
         return f"_Summary (LLM-written from the figures below):_ {lead}\n\n{body}"
 
     def _no_data(self, ctx: ConversationContext, data: StateData) -> str:
-        msg = (f"I found no FEMA aid records or declarations for **{ctx.county} County, {ctx.state}** "
+        msg = (f"I found no FEMA aid records or declarations for **{area_name(ctx.county, ctx.state)}, {ctx.state}** "
                f"({Filters(ctx.since_year, ctx.disaster).describe()}).")
         if data.any_sample:
             covered = ", ".join(load_sample()["_meta"]["covered_counties"])

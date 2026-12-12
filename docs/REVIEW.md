@@ -12,6 +12,17 @@ numbers, a citation, and speed); (2) students writing papers (plain language, so
 officials and emergency managers comparing their county to peers ("per person vs the state", rank).
 Personas used: first-timer, rushed, confused, power user, hostile/edge, and those three domain users.
 
+## Fixed since review
+
+Work after this review is logged in [`CHANGELOG.md`](../CHANGELOG.md). Bugs from section 3:
+
+| ID | Fix |
+|---|---|
+| B-11 | Parish/Borough/Municipio names from `geo.area_name` |
+| B-12 | Accent folding in `county_key`, Unicode parser words |
+| B-13 | Tribal areas (FIPS county `000`) excluded from the county rank, kept in state totals |
+| B-14 | `SeenMessages` LRU: a redelivered `msg_id` is answered once |
+
 ---
 
 ## 1. Rubric score table (conservative, as of today)
