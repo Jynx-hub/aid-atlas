@@ -22,3 +22,5 @@ build.log
 .DS_Store
 .review-prompt.txt
 review.log
+.build2-prompt.txt
+build2.log
