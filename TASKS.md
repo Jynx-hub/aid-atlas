@@ -8,6 +8,7 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 - [ ] Generate a long random `AGENT_SEED_PHRASE`; store it in a password manager; export it in the shell only.
 - [ ] `AGENT_MAILBOX=1 make run-agent` → inspector link → Connect → Mailbox.
 - [ ] Fill in the Agentverse profile (name, description, keywords, avatar); confirm the AgentChatProtocol manifest.
+      Text is ready to paste: README › "Agentverse profile (copy-paste)"; the published readme is `docs/AGENT_PROFILE.md`.
 - [ ] Record the agent address here: `agent1...`
 - [ ] Message it from Agentverse chat; confirm the reply and follow-up memory.
 

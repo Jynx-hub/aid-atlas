@@ -26,6 +26,7 @@ Then keep going. Each sender gets their own conversation memory:
 > by year · biggest disasters · only public assistance · all programs
 > which Texas county got the most FEMA aid? · top 5 per person
 > all disasters · since 2015 · what about Galveston? · sources · reset
+> hi · help · what can't you do?
 
 ## Quick start
 
@@ -143,10 +144,32 @@ ping to the Fetch.ai Almanac API at startup. That ping is free and registers not
 **Then, in Agentverse:**
 
 - Check that the agent shows the **AgentChatProtocol** manifest (published automatically in mailbox mode).
-- Fill in the profile: name *Aid Atlas*, short description, keywords (FEMA, disaster aid,
-  county, Texas, per capita, Public Assistance, Hazard Mitigation, journalism). This README is
-  published as the agent's readme.
-- Send a test message from the Agentverse chat/inspector and confirm a reply.
+- Fill in the profile from the copy-paste block below. In mailbox mode the description and the
+  user-facing readme [`docs/AGENT_PROFILE.md`](docs/AGENT_PROFILE.md) are published
+  automatically (`profile.py` and `agent.py`); keywords and example prompts are sent as agent
+  metadata, but paste them into the profile form too.
+- Send a test message from the Agentverse chat/inspector and confirm a reply (a new chat
+  session gets the greeting with example prompts).
+
+### Agentverse profile (copy-paste)
+
+Single source: `src/aid_atlas/profile.py`.
+
+- **Name:** Aid Atlas
+- **Description:** FEMA disaster aid for any US county, in one chat: dollars by program, per
+  person vs the state, rank, biggest disasters and year-by-year, with OpenFEMA citations. For
+  reporters, students and local officials.
+- **Keywords:** FEMA, disaster aid, disaster relief, OpenFEMA, county, per capita, Public
+  Assistance, Individual Assistance, Hazard Mitigation, hurricane, flood, Texas, journalism,
+  data journalism, emergency management, government data
+- **Example prompts:**
+  1. How much FEMA aid has Travis County TX received since 2005, and how does it compare per person vs Texas?
+  2. Which Texas county got the most FEMA aid?
+  3. Kerr County TX: biggest disasters
+  4. Orleans Parish LA just Hurricane Katrina
+  5. Harris County TX by year, only public assistance
+- **Readme:** [`docs/AGENT_PROFILE.md`](docs/AGENT_PROFILE.md) (what it does, example prompts,
+  a sample answer, data sources, limits). The developer README stays here.
 
 ### Checklist for the 8-24 hour ASI:One listing delay
 

@@ -36,6 +36,7 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
+from . import profile
 from .config import PROJECT_ROOT, Settings
 from .engine import AidAtlas
 
@@ -45,7 +46,8 @@ AGENT_NAME = "aid-atlas"
 # Public, NON-SECRET seed used only for local runs so the address is stable between
 # restarts. Never use it for an Agentverse listing: anyone could impersonate the agent.
 LOCAL_DEV_SEED = "aid-atlas local development seed - not for registration"
-README_PATH = PROJECT_ROOT / "README.md"
+# The user-facing profile doc is what Agentverse shows on the agent page (not the developer README).
+README_PATH = PROJECT_ROOT / "docs" / "AGENT_PROFILE.md"
 
 
 class LocalOnlyRegistration(AgentRegistrationPolicy):
@@ -101,7 +103,7 @@ async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: A
     end_session = False
     for item in msg.content:
         if isinstance(item, StartSessionContent) and not any(isinstance(c, TextContent) for c in msg.content):
-            texts.append("help")
+            texts.append("hello")  # greeting with example prompts
         elif isinstance(item, TextContent) and item.text.strip():
             texts.append(item.text)
         elif isinstance(item, EndSessionContent):
@@ -143,8 +145,10 @@ def build_agent(engine: AidAtlas | None = None, env: dict[str, str] | None = Non
     common: dict[str, Any] = dict(
         name=AGENT_NAME,
         port=port,
-        description="County-level FEMA aid analyst: totals by program, rank, per-capita vs state, latest declaration.",
+        description=profile.DESCRIPTION,
         readme_path=str(README_PATH) if Path(README_PATH).exists() else None,
+        metadata={"display_name": profile.DISPLAY_NAME, "keywords": list(profile.KEYWORDS),
+                  "example_prompts": list(profile.EXAMPLE_PROMPTS)},
     )
     if mailbox:
         agent = Agent(seed=seed, mailbox=True, publish_agent_details=True, **common)

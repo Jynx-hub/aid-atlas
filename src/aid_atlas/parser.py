@@ -20,6 +20,9 @@ from .geo import STATE_BY_NAME, STATES, clean_county
 
 
 class Intent(str, Enum):
+    GREETING = "greeting"
+    THANKS = "thanks"
+    LIMITS = "limits"
     HELP = "help"
     RESET = "reset"
     SOURCES = "sources"
@@ -64,6 +67,14 @@ _STOPWORDS = {
 _FILLER = _STOPWORDS | {"state", "average", "statewide", "overall", "rest", "whole"}
 
 _COUNTY_WORD = r"(?:county|parish|borough)"
+_GREETING_RE = re.compile(
+    r"^\s*(?:(?:hi|hello|hey|hiya|howdy|yo|greetings|good (?:morning|afternoon|evening))(?:\s+there)?"
+    r"|who are you|what are you|what is (?:this|aid atlas)|what's (?:this|aid atlas)|start)\s*[!.?,]*\s*$", re.I)
+_THANKS_RE = re.compile(r"^\s*(?:thanks?(?: you)?|thx|ty|cheers|great|perfect|awesome|ok(?:ay)?|cool)"
+                        r"(?:[\s,!.]+(?:so much|a lot|!+))*\s*[!.]*\s*$", re.I)
+_LIMITS_RE = re.compile(
+    r"\b(?:what (?:can't|can’t|cannot|can not) you do|limitations?|limits|caveats?|what (?:don't|don’t) you (?:know|cover|do)"
+    r"|what (?:data )?(?:is|isn't|is not) (?:included|covered)|how accurate|can i trust|is this accurate)\b", re.I)
 _HELP_RE = re.compile(r"^\s*(help|\?|commands|what can you do|how do i use)\b", re.I)
 _RESET_RE = re.compile(r"^\s*(reset|start over|new (?:chat|conversation|question)|clear( context| memory)?)\s*[.!]?\s*$", re.I)
 _SOURCES_RE = re.compile(r"\b(sources?|methodology|where does (?:the|this|your) data|how do you (?:calculate|compute))\b", re.I)
@@ -113,7 +124,15 @@ _DISASTERS_RE = re.compile(
 
 def parse(text: str) -> ParsedQuery:
     msg = " ".join(text.strip().split())
-    if not msg or _HELP_RE.search(msg):
+    if not msg:
+        return ParsedQuery(Intent.HELP)
+    if _GREETING_RE.match(msg):
+        return ParsedQuery(Intent.GREETING)
+    if _THANKS_RE.match(msg):
+        return ParsedQuery(Intent.THANKS)
+    if _LIMITS_RE.search(msg):
+        return ParsedQuery(Intent.LIMITS)
+    if _HELP_RE.search(msg):
         return ParsedQuery(Intent.HELP)
     if _RESET_RE.search(msg):
         return ParsedQuery(Intent.RESET)

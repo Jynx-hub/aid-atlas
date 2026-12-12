@@ -16,6 +16,22 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### Findability and trust: Agentverse profile, greeting, limitations
+- **Agentverse profile text** in one place (`profile.py`): display name, a user-facing
+  description, 16 keywords and 5 example prompts. The agent now publishes that description,
+  sends keywords/example prompts as metadata, and publishes **`docs/AGENT_PROFILE.md`** as its
+  readme: a page written for ASI:One users (what it does, prompts, a real answer, sources,
+  limits) instead of the developer README. The README has a copy-paste block for the profile
+  form. (Registering and filling in the form itself still needs Steven's Agentverse sign-in.)
+- **Greeting:** a new chat session (or *hi*, *who are you?*) gets a short intro with the 5
+  example prompts; *thanks* gets a short reply instead of "Which county?".
+- **Limitations reply:** *what can't you do?* / *limitations* / *is this accurate?* explains the
+  limits in plain words (counties only, which programs, no SBA/NFIP/CDBG-DR, no inflation
+  adjustment, time filters, sample mode, no eligibility advice with the FEMA helpline, privacy).
+- **Help** rewritten around everything the agent now understands.
+- Tests: `tests/test_profile_and_greeting.py` (also checks every example prompt gets a real answer
+  and that the profile doc and README list the same prompts).
+
 ### Per-person for every county (Census adapter) and FIPS county matching
 - **`CensusPopulation`** (behind `PopulationAdapter`): reads the Census Bureau's county population
   file `co-est2024-alldata.csv` (free public download, no key; 1.8 MB, fetched once and cached in

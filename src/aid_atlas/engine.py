@@ -16,6 +16,7 @@ from dataclasses import dataclass, field, replace
 from .analysis import by_disaster, by_year, find_county, rank_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
 from .disasters import find_named, resolve_disaster
+from . import profile
 from .formatter import (
     METHODOLOGY,
     render_by_disaster,
@@ -33,21 +34,7 @@ from .parser import Intent, ParsedQuery, parse
 from .population import BundledPopulation, CensusPopulation, PopulationAdapter
 from .sources import AidRepository, load_sample
 
-HELP_TEXT = """**Aid Atlas**: county-level FEMA aid analyst.
-
-Ask things like:
-- *How much FEMA aid has Travis County TX received since 2005, and how does it compare per person vs Texas?*
-- *compare Harris* (side-by-side with the county you're on)
-- *just Winter Storm Uri* (filter to one disaster; also Harvey, Ike, Beryl, COVID, or `DR-4586`)
-- *by year*, *biggest disasters*, *only public assistance* (or individual assistance / hazard mitigation)
-- *which Texas county got the most FEMA aid?*, *top 5 per person*
-- *all disasters* / *all programs* (drop a filter), *since 2015*, *what about Galveston?*
-- *sources* (how the numbers are computed), *reset* (forget this conversation)
-
-I report Individual Assistance, Public Assistance and Hazard Mitigation dollars, the number of
-declarations, rank among the state's counties, per-person vs the state, and the latest
-declaration, with links to the OpenFEMA datasets. Every answer says which numbers are
-live OpenFEMA and which come from the bundled sample."""
+HELP_TEXT = profile.HELP
 
 
 @dataclass
@@ -118,6 +105,12 @@ class AidAtlas:
 
     def respond(self, sender: str, text: str) -> str:
         q = parse(text)
+        if q.intent == Intent.GREETING:
+            return profile.GREETING
+        if q.intent == Intent.THANKS:
+            return "Glad to help. Ask about another county, say *top 5 per person*, or *reset* to start over."
+        if q.intent == Intent.LIMITS:
+            return profile.LIMITATIONS
         if q.intent == Intent.HELP:
             return HELP_TEXT
         if q.intent == Intent.RESET:
