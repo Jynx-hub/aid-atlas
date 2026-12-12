@@ -18,10 +18,23 @@ Work after this review is logged in [`CHANGELOG.md`](../CHANGELOG.md). Bugs from
 
 | ID | Fix |
 |---|---|
+| B-10 | `env.sample` lists every variable name with empty values (`.env*` stays git-ignored) |
 | B-11 | Parish/Borough/Municipio names from `geo.area_name` |
 | B-12 | Accent folding in `county_key`, Unicode parser words |
 | B-13 | Tribal areas (FIPS county `000`) excluded from the county rank, kept in state totals |
 | B-14 | `SeenMessages` LRU: a redelivered `msg_id` is answered once |
+
+Gaps from sections 1, 2 and 4 that are now closed (all on Dec 12, see the changelog):
+
+- **Boilerplate-heavy replies:** answers lead with a one-sentence headline; provenance and sources are one *Data* line and one *How to cite* line (full list under `sources`). The SAMPLE banner is one italic line.
+- **G-2 ranking:** real statewide rankings (*which Texas county got the most FEMA aid?*, *top 5 per person*).
+- **G-4 program filter:** *only public assistance* and friends.
+- **Per person "n/a" for 242 of 254 Texas counties (Kerr):** Census adapter for every county + all 254 Texas counties bundled.
+- **Name edge cases:** FIPS matching (independent cities, St./Saint, accents, Parish/Borough).
+- **No per-request time budget / no persistence / memory race / no usage counter / greetings got "Which county?":** reply budget with background loading, persistent hashed-key memory, per-sender ordering, privacy-safe usage counter, greeting and limitations replies.
+- **Developer-facing agent readme:** `docs/AGENT_PROFILE.md` is published instead.
+
+Still open (need Steven's sign-ins or real people): Agentverse/ASI:One listing, outside users, the 2/2/1 feedback gate. Not done yet: `between 2015 and 2020` / `in 2021`, city-to-county mapping, statewide totals, cross-state comparisons, inflation adjustment, "assuming Texas" note for bare county names.
 
 ---
 

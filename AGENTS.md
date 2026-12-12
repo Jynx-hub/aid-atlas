@@ -6,7 +6,7 @@
 2. **Never run git commands at all.** The parent process commits. No `git status`, no commits, no
    pushes, no branches, no GitHub repo creation.
 3. **Secrets:** never print, log or write secret values. Use env vars only. **Never create `.env`
-   files.** `.env.example` holds variable names with empty values and nothing else. `.env*` is git-ignored.
+   files.** `env.sample` holds variable names with empty values and nothing else. `.env*` is git-ignored.
 4. **Tests use fake keys only** (e.g. `sk-test-FAKE-not-a-real-key`) and mocked HTTP (`httpx.MockTransport`).
 5. **No reuse from other projects.** Do not read or copy code or data from other projects on this
    machine, especially any earlier FEMA project. Write fresh code.

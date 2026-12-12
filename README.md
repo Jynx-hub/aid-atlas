@@ -210,7 +210,7 @@ wait well:
       Agentverse, then ask in the hackathon support channel.
 - [ ] Record a fallback demo (`make demo` + Agentverse chat) in case the listing lags on judging day.
 
-## Configuration (env vars only; see `.env.example`)
+## Configuration (env vars only; names listed in [`env.sample`](env.sample))
 
 | Var | Purpose |
 |---|---|
@@ -227,6 +227,7 @@ wait well:
 | `AID_ATLAS_PREWARM` | states fetched in the background at agent startup (default `TX`; empty = none) |
 
 There is no `.env` loading on purpose. Export the variables in your shell or your process manager.
+`env.sample` lists every variable name with an empty value; it never holds real values.
 
 ## Prior work
 

@@ -12,10 +12,9 @@ dist/
 .state/
 *.db
 
-# Secrets: never commit env files (.env.example is the only exception)
+# Secrets: never commit env files. Variable names live in env.sample (no values).
 .env
 .env*
-!.env.example
 
 # Tooling
 build.log

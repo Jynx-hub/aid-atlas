@@ -16,6 +16,12 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### env.sample (review bug B-10)
+- `env.sample` lists every environment variable the code reads, with empty values only (named
+  so because `.env*` files are git-ignored and blocked in this environment). README and AGENTS.md
+  point to it; the `.env.example` exception was removed from `.gitignore`. A test keeps the list
+  in sync with the code and checks no `.env*` file exists.
+
 ### Hardening: reply budget, rate limit, persistent memory, usage counter, quiet logs, fuzz tests
 - **Reply time budget:** a question about a state that isn't cached waits at most 10 s
   (`AID_ATLAS_REPLY_BUDGET_SECONDS`), then answers from the sample with a clear "fetching live
