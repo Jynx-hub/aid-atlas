@@ -20,3 +20,5 @@ dist/
 build.log
 .claude-prompt.txt
 .DS_Store
+.review-prompt.txt
+review.log
