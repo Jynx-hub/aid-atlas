@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 
 from .analysis import by_disaster, by_year, known_counties, rank_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
-from .disasters import resolve_disaster
+from .disasters import find_named, resolve_disaster
 from .formatter import (
     METHODOLOGY,
     render_by_disaster,
@@ -212,6 +212,12 @@ class AidAtlas:
         if county_key(text) in known_counties(data):
             ctx.county, ctx.compare, ctx.disaster = known_counties(data)[county_key(text)], [], None
             return ctx
+        elsewhere = find_named(text)
+        if elsewhere:  # a real named event, just not declared in this state
+            states = ", ".join(elsewhere.states[:15]) + (" and others" if len(elsewhere.states) > 15 else "")
+            return (f"{elsewhere.name} has no FEMA declaration in {state_name(ctx.state)} that I know of. "
+                    f"It was declared in {states}. Ask about a county there, e.g. "
+                    f"*{_example_county(elsewhere.states[0])} just {elsewhere.name}*.")
         return (f"I couldn't match *{_quote(text)}* to a {state_name(ctx.state)} disaster. Try a name like "
                 "*Winter Storm Uri* or *Hurricane Harvey*, or a number like `DR-4586`.")
 
@@ -287,6 +293,15 @@ class AidAtlas:
             msg += (f"\n\nI'm using the bundled SAMPLE for at least one dataset, and it only covers Texas: "
                     f"{covered}. Turn off offline mode (unset `AID_ATLAS_OFFLINE`) to query live OpenFEMA.")
         return msg
+
+
+_EXAMPLE_COUNTIES = {"LA": "Orleans Parish, LA", "NY": "Richmond County, NY", "NJ": "Ocean County, NJ",
+                     "PR": "San Juan Municipio, PR", "FL": "Lee County, FL", "NC": "Buncombe County, NC",
+                     "MS": "Harrison County, MS", "TX": "Harris County, TX"}
+
+
+def _example_county(state: str) -> str:
+    return _EXAMPLE_COUNTIES.get(state, f"a county in {state}")
 
 
 def _quote(text: str, limit: int = 60) -> str:

@@ -16,6 +16,20 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### More named disasters, across states
+- New: **Hurricane Katrina** (LA, MS, AL, FL, plus the evacuation emergencies in 43 other states
+  incl. Texas EM-3216), **Hurricane Sandy** (13 states + DC), **Hurricane Maria** 2017 (PR, USVI),
+  **Hurricane Ian** (FL incl. the Seminole Tribe declaration, SC, NC), **Hurricane Helene** (9
+  states), **Hurricane Milton** (FL), and the **2025 Texas Hill Country floods** (DR-4879-TX;
+  *Kerr County floods* works too).
+- Every number was checked against OpenFEMA `FemaWebDisasterDeclarations` on 2026-12-12 (a
+  handful of free GETs), including the 14 Texas numbers that were already in the table.
+- The table is now per state, so "Katrina" means DR-1603 in Louisiana and EM-3216 in Texas.
+  Asking for an event in a state where it wasn't declared says where it was declared.
+- Labels show proper IDs even before declarations load (`EM-3216-TX`, not `#3216-TX`).
+- U.S. Virgin Islands added to the state list.
+- Tests: `tests/test_named_disasters.py`.
+
 ### Rankings, "by year", "biggest disasters" and program filters
 - **Real statewide ranking** (`analysis.rank_counties`): *which Texas county got the most FEMA aid?*,
   *top 10 per person since 2015*, *which county got the least public assistance per capita?*.

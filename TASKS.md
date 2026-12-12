@@ -21,7 +21,7 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 ## Day 3: Coverage
 - [ ] Census population adapter (all counties, all states) behind `PopulationAdapter`; keep the bundled table as fallback.
 - [ ] Cross-state comparisons ("compare Orleans Parish, LA").
-- [ ] More named disasters (Katrina, Sandy, Maria, Ian, Helene, Milton, 2025 Hill Country floods DR-4879).
+- [x] More named disasters (Katrina, Sandy, Maria, Ian, Helene, Milton, 2025 Hill Country floods DR-4879).
 - [ ] County FIPS matching to remove name-matching edge cases (St./Saint, Doña Ana, independent cities).
 
 ## Day 4: Answer quality

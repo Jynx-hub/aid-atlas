@@ -76,7 +76,7 @@ _COMPARE_RE = re.compile(
 )
 _SWITCH_RE = re.compile(r"^\s*(?:what|how)\s+about\s+(.+?)\s*[?.!]*\s*$", re.I)
 _STATE_ABBR_RE = re.compile(r"(?<![A-Za-z-])([A-Z]{2})(?![A-Za-z-])")
-_AMBIGUOUS_ABBR = {"IA", "PA", "OK", "IN", "ME", "OR", "HI", "DE", "MA", "AL", "CO", "ID", "MO", "OH"}
+_AMBIGUOUS_ABBR = {"IA", "PA", "OK", "IN", "ME", "OR", "HI", "DE", "MA", "AL", "CO", "ID", "MO", "OH", "VI"}
 _LOWER_ABBR_RE = re.compile(
     rf"\b{_COUNTY_WORD}(,?)\s+([A-Za-z]{{2}})(?=\s*(?:[?.!,;]|$|\b(?:since|from|after|and|vs|versus)\b))",
     re.I,

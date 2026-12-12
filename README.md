@@ -83,7 +83,8 @@ for every year.
 src/aid_atlas/
   parser.py      deterministic rule-based parser (no LLM): intent, county, state, since-year, disaster
   engine.py      AidAtlas.respond(sender, text): per-sender ConversationMemory (TTL + LRU), follow-ups
-  disasters.py   "Winter Storm Uri" -> DR-4586-TX + EM-3554-TX, plus DR numbers and title search
+  disasters.py   named events per state ("Winter Storm Uri" -> DR-4586-TX + EM-3554-TX, Katrina, Sandy,
+                 Maria, Ian, Helene, Milton, 2025 Hill Country floods), DR numbers, title search
   openfema.py    OpenFemaClient: OData paging, on-disk cache, offline mode
   sources.py     AidRepository: live per dataset, falls back to bundled sample, records provenance
   normalize.py   raw OpenFEMA rows -> Declaration / AidRecord (same code for live + sample)
