@@ -100,3 +100,9 @@ class Filters:
         if self.disaster:
             return f"{self.disaster.label} only"
         return f"since {self.since_year}"
+
+    def phrase(self) -> str:
+        """For running text: 'since 2005' / 'for Winter Storm Uri (DR-4586-TX)'."""
+        if self.disaster:
+            return f"for {self.disaster.label}"
+        return f"since {self.since_year}"

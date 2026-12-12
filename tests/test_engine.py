@@ -8,23 +8,28 @@ from .conftest import TRAVIS_Q
 def test_headline_answer_has_everything(atlas):
     out = atlas.respond("u1", TRAVIS_Q)
     assert "Travis County, TX" in out and "since 2005" in out
+    # one bold headline sentence first: total, per person vs state, rank
+    head = out.splitlines()[2]
+    assert head.startswith("**Travis County received $") and "per person vs $" in head and "for Texas" in head
+    assert "#9 of 10 counties in the sample" in head
     for label in ("Individual Assistance", "Public Assistance", "Hazard Mitigation", "**Total**"):
         assert label in out
     assert "Declarations:** 7 declarations (6 major disasters, 1 emergency)" in out
-    assert "Per person:" in out and "vs Texas" in out
-    assert "Rank:** #" in out
-    assert "Latest declaration:** [DR-4705-TX](https://www.fema.gov/disaster/4705)" in out
-    assert "openfema-data-page/disaster-declarations-summaries-v2" in out
-    # provenance must say this is sample data, not live
-    assert "SAMPLE DATA" in out and "cached SAMPLE" in out and "_(sample)_" in out
-    assert "_(live)_" not in out and "live OpenFEMA (" not in out and "live OpenFEMA, fetched" not in out
+    assert "**latest** [DR-4705-TX](https://www.fema.gov/disaster/4705)" in out
+    # provenance must say this is sample data, not live, and not offer a citation
+    assert "SAMPLE DATA" in out and "Amount (sample)" in out and "_Data: bundled SAMPLE" in out
+    assert "not citable" in out
+    assert "live OpenFEMA (" not in out and "live OpenFEMA, fetched" not in out
+    # compact: provenance + sources are two lines, not two blocks
+    assert "**Data provenance**" not in out and "**Sources**" not in out
+    assert len(out) < 1300
 
 
 def test_demo_conversation_follow_ups(atlas):
     atlas.respond("u1", TRAVIS_Q)
     cmp = atlas.respond("u1", "compare Harris")
     assert "Travis County vs Harris County, TX" in cmp
-    assert "Takeaway:" in cmp
+    assert "as much per person as" in cmp.splitlines()[2]
     uri = atlas.respond("u1", "just Winter Storm Uri")
     assert "Travis County vs Harris County" in uri  # comparison is remembered
     assert "Winter Storm Uri (DR-4586-TX, EM-3554-TX) only" in uri

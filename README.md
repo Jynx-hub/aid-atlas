@@ -12,13 +12,12 @@ Ask it:
 
 It answers with:
 
-- dollars by program: **Individual Assistance**, **Public Assistance**, **Hazard Mitigation**
-- the **number of disaster declarations** (major disasters and emergencies)
-- **rank** among the state's counties
-- **per person vs the state**
-- the **latest declaration**, with a link to its FEMA disaster page
-- **source links** to every OpenFEMA dataset (and the exact API query when the data is live)
-- a **provenance block** saying which numbers are *live OpenFEMA* and which are the *cached SAMPLE*
+- a **one-sentence headline**: total dollars, per person vs the state, rank among the state's counties
+- a small table of dollars by program: **Individual Assistance**, **Public Assistance**, **Hazard Mitigation**
+- the **number of disaster declarations** and the **latest one**, linked to its FEMA disaster page
+- one **Data** line saying whether the numbers are *live OpenFEMA* or the *bundled SAMPLE*
+- one **How to cite** line with the OpenFEMA dataset names (linked) and the retrieval date;
+  `sources` gives the full method and the exact API queries
 
 Then keep going. Each sender gets their own conversation memory:
 
@@ -50,11 +49,12 @@ The **bundled SAMPLE** (`src/aid_atlas/data/sample_openfema_tx.json`, built by
 `scripts/build_sample_data.py`) covers **Travis and Harris counties, TX** in detail, plus a few
 other Texas counties at a coarse level so rank and state per-capita can be shown. Disaster
 numbers, titles and dates are real Texas declarations. **The dollar amounts are illustrative
-round numbers, not real FEMA totals.** Every answer that touches sample data shows a
-`SAMPLE DATA` banner, tags table rows `(sample)`, and lists per-dataset provenance.
+round numbers, not real FEMA totals.** Every answer that touches sample data says so in one
+italic `SAMPLE DATA` line under the headline, labels the table `Amount (sample)` (or tags just the
+sample rows when live and sample are mixed), and replaces the cite line with "not citable".
 
 Each dataset falls back to the sample on its own, so one answer can mix live and sample
-numbers. The provenance block says which is which.
+numbers. The Data line says which is which.
 
 ## Data sources (OpenFEMA, public, no key)
 

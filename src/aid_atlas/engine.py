@@ -112,7 +112,9 @@ class AidAtlas:
             self.memory.reset(sender)
             return "Okay, I've cleared our conversation. Ask about any county, e.g. *Travis County TX since 2005*."
         if q.intent == Intent.SOURCES:
-            return METHODOLOGY + "\n\n" + sources_block()
+            ctx = self.memory.get(sender)
+            provenance = self.repo.load_state(ctx.state).provenance if ctx.state else None
+            return METHODOLOGY + "\n\n" + sources_block(provenance)
         if q.intent == Intent.RANKING:
             return ("I can't rank every county in one answer yet. Ask about one county and I'll show its rank "
                     "among the state's counties, e.g. *Harris County TX since 2005*, then *compare Travis*.")

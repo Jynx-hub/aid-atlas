@@ -16,6 +16,19 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### Shorter, punchier answers with a how-to-cite line
+- Every answer now opens with one bold headline sentence: "Travis County received $X in FEMA aid
+  since 2005: $Y per person vs $Z for Texas (0.2x), #N of M Texas counties with aid."
+- The provenance block and the five-bullet source list collapsed into one **Data** line and one
+  **How to cite** line (dataset names linked to their OpenFEMA pages + retrieval date). The full
+  method and the exact API query links moved to the `sources` reply, which now uses the current
+  conversation's state.
+- The SAMPLE DATA banner is now one italic line under the headline plus `Amount (sample)` in the
+  table header; sample answers say "not citable". Mixed answers tag only the sample rows.
+- Comparisons lead with the per-person multiple; huge ratios read "over 100x" instead of "1227.7x".
+- The "left out of state totals" note no longer repeats on every answer (it is in `sources`).
+- Tests: `tests/test_formatter_compact.py`.
+
 ### Fixed: the four review bugs still open (B-11..B-14)
 - **B-11** Louisiana parishes, Alaska boroughs and Puerto Rico municipios are now named as such
   ("Orleans Parish, LA", not "Orleans County, LA"). New `geo.area_name`.
