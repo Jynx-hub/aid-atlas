@@ -43,8 +43,8 @@ def test_sample_travis_totals():
     assert s.by_program["HM"] == pytest.approx((1.76 + 6.21 + 2.09 + 3.38 + 1.48) * M)
     assert (len(s.declarations), s.n_major, s.n_emergency) == (7, 6, 1)
     assert s.latest.fema_id == "DR-4705-TX"
-    assert s.population == 1_290_188
-    assert s.per_capita == pytest.approx(s.total / 1_290_188)
+    assert s.population == 1_290_151
+    assert s.per_capita == pytest.approx(s.total / 1_290_151)
     assert s.rank is not None and 1 <= s.rank <= s.rank_of
     assert all(p.is_sample for p in s.provenance.values())
 

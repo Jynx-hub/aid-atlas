@@ -13,7 +13,7 @@ from datetime import date
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 
-from .analysis import by_disaster, by_year, known_counties, rank_counties, summarize
+from .analysis import by_disaster, by_year, find_county, rank_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
 from .disasters import find_named, resolve_disaster
 from .formatter import (
@@ -30,7 +30,7 @@ from .models import DisasterFilter, Filters, StateData
 from .narration import Narrator
 from .openfema import OpenFemaClient
 from .parser import Intent, ParsedQuery, parse
-from .population import BundledPopulation, PopulationAdapter
+from .population import BundledPopulation, CensusPopulation, PopulationAdapter
 from .sources import AidRepository, load_sample
 
 HELP_TEXT = """**Aid Atlas**: county-level FEMA aid analyst.
@@ -111,7 +111,8 @@ class AidAtlas:
     def from_settings(cls, settings: Settings | None = None) -> AidAtlas:
         settings = settings or Settings.from_env()
         client = OpenFemaClient(settings.cache_dir, offline=settings.offline)
-        return cls(AidRepository(client), narrator=Narrator(settings))
+        population = CensusPopulation(settings.census_cache_dir, offline=settings.offline)
+        return cls(AidRepository(client), population, narrator=Narrator(settings))
 
     # -- main entry ------------------------------------------------------------------
 
@@ -209,8 +210,9 @@ class AidAtlas:
             options = "\n".join(f"- `{d.fema_id}` {d.title.title()} ({d.declaration_date})" for d in resolved[:6])
             return f"Several {state_name(ctx.state)} disasters match *{_quote(text)}*. Which one?\n{options}"
         # "just Harris" or "for Galveston": a county, not a disaster
-        if county_key(text) in known_counties(data):
-            ctx.county, ctx.compare, ctx.disaster = known_counties(data)[county_key(text)], [], None
+        found = find_county(data, text, self.population)
+        if found:
+            ctx.county, ctx.compare, ctx.disaster = found[1], [], None
             return ctx
         elsewhere = find_named(text)
         if elsewhere:  # a real named event, just not declared in this state
@@ -259,8 +261,7 @@ class AidAtlas:
         if ctx.compare:
             # A county unknown to the data is likely a typo: say so. A known county with nothing
             # under the current filter stays in the table as $0 next to the one that has data.
-            known = known_counties(data)
-            unknown = [c for c in [ctx.county, *ctx.compare] if county_key(c) not in known]
+            unknown = [c for c in [ctx.county, *ctx.compare] if not find_county(data, c, self.population)]
             if unknown:
                 return self._no_data(replace(ctx, county=unknown[0]), data)
             others = [summarize(data, c, filters, self.population) for c in ctx.compare]
@@ -270,9 +271,9 @@ class AidAtlas:
         elif not main.has_data:
             return self._no_data(ctx, data)
         elif view == "by_year":
-            body = render_by_year(by_year(data, main))
+            body = render_by_year(by_year(data, main, self.population))
         elif view == "disasters":
-            body = render_by_disaster(by_disaster(data, main), data.declarations)
+            body = render_by_disaster(by_disaster(data, main, self.population), data.declarations)
         else:
             body = render_summary(main)
         return self._narrate(body)

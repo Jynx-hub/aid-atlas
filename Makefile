@@ -2,7 +2,7 @@ UV      ?= $(HOME)/.local/bin/uv
 PY      := .venv/bin/python
 STATE   ?= TX
 
-.PHONY: venv test demo chat run-agent agent-smoke warm sample-data clean
+.PHONY: venv test demo chat run-agent agent-smoke warm sample-data population-data clean
 
 venv: .venv/.installed
 
@@ -39,6 +39,10 @@ warm: venv
 ## Rebuild the bundled illustrative sample dataset
 sample-data: venv
 	$(PY) scripts/build_sample_data.py
+
+## Rebuild the bundled population fallback from the Census county file (free download, no key)
+population-data: venv
+	$(PY) scripts/build_population_table.py
 
 clean:
 	rm -rf .pytest_cache build dist src/*.egg-info

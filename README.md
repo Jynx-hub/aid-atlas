@@ -66,7 +66,7 @@ numbers. The Data line says which is which.
 | Individual Assistance | `v2/HousingAssistanceOwners` + `v2/HousingAssistanceRenters` | `totalApprovedIhpAmount` |
 | Public Assistance | `v2/PublicAssistanceFundedProjectsDetails` | `federalShareObligated` ("Statewide" rows count toward the state only) |
 | Hazard Mitigation | `v2/HmaSubapplications` | `totalObligatedAmount`, else `federalShareAmount`; pending/withdrawn/denied/not-selected rows are excluded; multi-county rows are split evenly |
-| Population | bundled 2020 Census sample table (`PopulationAdapter`) | |
+| Population | Census Bureau county file `co-est2024-alldata.csv` (`CensusPopulation`; free download, no key, cached in `.cache/openfema/census/`); bundled fallback with all 254 Texas counties + every state total | `ESTIMATESBASE2020` (April 1, 2020 base) |
 
 The endpoint names and fields were checked against the live API on 2026-12-12. The older
 `HazardMitigationAssistanceProjects` dataset no longer resolves, so Hazard Mitigation uses
@@ -74,8 +74,16 @@ The endpoint names and fields were checked against the live API on 2026-12-12. T
 `Travis`), and `geo.clean_county` normalizes them.
 
 Caveats worth saying out loud in a story: IA here is IHP dollars only (no SBA loans).
-Rank is among counties that have matching aid records. Per-capita uses 2020 population
-for every year.
+Rank is among counties that have matching aid records. Per-capita uses the April 2020
+population for every year.
+
+**County matching uses FIPS codes.** Declarations and Public Assistance rows carry a county
+FIPS code; Housing and HMA rows are matched by name against the Census county list, using the
+markers each dataset uses for independent cities (`Fairfax` vs `Fairfax (County)` in Housing,
+`Fairfax (city)` vs `Fairfax` in HMA). Accents, St./Saint, and Parish/Borough/Census Area
+suffixes are normalized. "Statewide" projects carry the capital's county code, so they are never
+assigned to a county. The Census Data API (`api.census.gov`) now requires a key, so Aid Atlas
+uses the Census Bureau's static county file instead.
 
 ## Architecture
 
@@ -90,7 +98,8 @@ src/aid_atlas/
   normalize.py   raw OpenFEMA rows -> Declaration / AidRecord (same code for live + sample)
   analysis.py    totals by program, rank, per-capita vs state, declarations
   formatter.py   markdown answer, provenance + source links
-  population.py  PopulationAdapter + BundledPopulation (2020 Census sample)
+  population.py  PopulationAdapter: CensusPopulation (Census county file, cached) + BundledPopulation fallback
+  counties.py    county FIPS matching: CountyIndex (official names + FIPS), AreaKeys (one key per county)
   narration.py   optional provider-agnostic LLM lead paragraph (OFF by default)
   agent.py       uAgents wrapper + chat protocol (the only module importing uagents)
   cli.py         local chat / demo / cache warm-up

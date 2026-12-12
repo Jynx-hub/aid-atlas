@@ -32,7 +32,8 @@ LIVE_QUERIES: dict[str, tuple[str, list[str]]] = {
     "housing_renters": ("state eq '{st}'", ["disasterNumber", "state", "county", "totalApprovedIhpAmount"]),
     "pa_projects": (
         "stateAbbreviation eq '{st}'",
-        ["disasterNumber", "declarationDate", "county", "stateAbbreviation", "federalShareObligated"],
+        ["disasterNumber", "declarationDate", "county", "countyCode", "stateNumberCode", "stateAbbreviation",
+         "federalShareObligated"],
     ),
     "hma_subapplications": (
         "subapplicantStateAbbreviation eq '{st}'",

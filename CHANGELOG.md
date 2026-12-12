@@ -16,6 +16,28 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### Per-person for every county (Census adapter) and FIPS county matching
+- **`CensusPopulation`** (behind `PopulationAdapter`): reads the Census Bureau's county population
+  file `co-est2024-alldata.csv` (free public download, no key; 1.8 MB, fetched once and cached in
+  the git-ignored `.cache/openfema/census/`). Column `ESTIMATESBASE2020`, the April 1, 2020 base
+  built from the 2020 Census. Covers every county in all 50 states + DC. If the download fails it
+  falls back to the bundled table and retries after 10 minutes. Offline mode never downloads.
+  (Planned on the Census Data API, but `api.census.gov` now redirects keyless requests to a
+  "missing key" page, so the static file is used instead.)
+- **Bundled fallback** regenerated from that file (`scripts/build_population_table.py`):
+  **all 254 Texas counties** (was 12) and every state total. Real Census figures, not sample.
+  Kerr County (2025 floods) now gets a per-person figure offline too.
+- **FIPS matching** (`counties.py`): declaration and Public Assistance rows carry county FIPS
+  codes (the live queries now select them); Housing and HMA rows are matched by name against the
+  Census county list, using each dataset's own markers for independent cities (seen live:
+  Housing writes `Fairfax` for the city and `Fairfax (County)`, HMA writes `Fairfax (city)` and
+  `Fairfax`, PA writes `Fairfax, City of`). Fairfax city and Fairfax County, St. Louis city and
+  St. Louis County are now separate. Official names give the area word (`Orleans Parish`).
+- Fixed on the way (found in a live check): "Statewide" Public Assistance rows carry the capital's
+  county code, so with FIPS keys they briefly counted for Travis County ($15B). Rows that aren't a
+  county never get a county key now; Travis is back to $286.1M live, rank #10 of 254.
+- Tests: `tests/test_population_and_fips.py`.
+
 ### More named disasters, across states
 - New: **Hurricane Katrina** (LA, MS, AL, FL, plus the evacuation emergencies in 43 other states
   incl. Texas EM-3216), **Hurricane Sandy** (13 states + DC), **Hurricane Maria** 2017 (PR, USVI),

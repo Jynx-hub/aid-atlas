@@ -380,6 +380,7 @@ METHODOLOGY = """**How Aid Atlas counts dollars**
 - **Public Assistance** = `federalShareObligated` from Public Assistance Funded Projects Details v2. Projects tagged "Statewide" count toward the state total but no county.
 - **Hazard Mitigation** = `totalObligatedAmount` (else `federalShareAmount`) from HMA Subapplications v2. Pending, withdrawn, denied or not-selected subapplications are left out; multi-county subapplications are split evenly.
 - **Years** come from the declaration date (PA), fiscal year (HMA) or the disaster's declaration date (housing).
-- **Per person** = dollars / 2020 Census population. **Rank** = position among the state's counties that have matching aid records (tribal areas are not counties, so they are not ranked, but their aid counts toward the state).
+- **Per person** = dollars / the Census Bureau's April 1, 2020 population base (`ESTIMATESBASE2020` in the Vintage 2024 county file `co-est2024-alldata.csv`, built from the 2020 Census), the same figure for every year.
+- **Counties** are matched by FIPS code (declaration and Public Assistance rows carry one; other rows are matched to the Census county list by name), so independent cities such as Fairfax city, VA stay separate from the county of the same name. **Rank** = position among the state's counties that have matching aid records (tribal areas are not counties, so they are not ranked, but their aid counts toward the state).
 - Rows naming places that are not designated areas of the state (e.g. HMA benefiting counties in another state) are left out of state totals and ranks.
 - Declarations come from Disaster Declarations Summaries v2 (one row per designated county), counted once per disaster number."""

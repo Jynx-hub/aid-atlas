@@ -6,8 +6,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Literal
 
+from .counties import AreaKeys
 from .disasters import canonical_number
-from .geo import area_name, county_key, is_tribal_area
+from .geo import area_name, is_tribal_area
 from .models import PROGRAMS, AidRecord, Declaration, DatasetProvenance, Filters, StateData
 from .population import PopulationAdapter
 
@@ -34,11 +35,13 @@ class CountySummary:
     provenance: dict[str, DatasetProvenance] = field(default_factory=dict)
     undated_excluded: float = 0.0
     unmatched_excluded: float = 0.0  # rows naming places that aren't designated areas of this state
+    area_label: str | None = None  # official name when matched by FIPS: "Orleans Parish", "Fairfax city"
+    key: str = ""  # AreaKeys key ("fips:48453" or a name key)
 
     @property
     def area(self) -> str:
         """Display name with the right area word: 'Travis County', 'Orleans Parish'."""
-        return area_name(self.county, self.state)
+        return self.area_label or area_name(self.county, self.state)
 
     @property
     def total(self) -> float:
@@ -95,100 +98,146 @@ def declaration_matches(d: Declaration, f: Filters) -> bool:
     return d.declaration_date.year >= f.since_year
 
 
-def valid_area_keys(data: StateData) -> set[str] | None:
-    """County keys the state's own declarations designate (None if no declarations loaded).
-
-    Live HMA rows can name benefiting counties in other states; restricting to designated
-    areas keeps rank and state totals to real counties of this state.
-    """
-    keys = {county_key(d.county) for d in data.declarations if d.county}
-    return keys or None
-
-
-def tribal_keys(data: StateData) -> set[str]:
-    """Designated tribal areas: real aid recipients, but not counties, so never ranked as one."""
-    keys = {county_key(d.county) for d in data.declarations if d.county and d.is_tribal}
-    keys |= {county_key(r.county) for r in data.records if is_tribal_area(r.county)}
+def area_keys(data: StateData, population: PopulationAdapter | None = None) -> AreaKeys:
+    """County keys for this state's data: FIPS-based when the population adapter has the
+    state's county list, plain name keys otherwise. Cached on the StateData."""
+    get_index = getattr(population, "county_index", None)
+    index = get_index(data.state) if get_index else None
+    cache_key = ("area_keys", id(index) if index else None)
+    keys = data.cache.get(cache_key)
+    if keys is None:
+        keys = data.cache[cache_key] = AreaKeys(index)
     return keys
 
 
-def _attributable(r: AidRecord, valid: set[str] | None) -> bool:
-    return r.county == "Statewide" or valid is None or county_key(r.county) in valid
+def valid_area_keys(data: StateData, keys: AreaKeys | None = None) -> set[str] | None:
+    """Keys of real areas of this state: designated in its declarations, or on its official
+    county list (None if neither is loaded).
+
+    Live HMA rows can name benefiting counties in other states; restricting to known areas
+    keeps rank and state totals to this state.
+    """
+    keys = keys or AreaKeys()
+    valid = {keys.decl(d) for d in data.declarations if d.county}
+    valid |= {f"fips:{fips}" for fips in keys.index.by_fips}
+    return valid or None
 
 
-def county_totals(records: list[AidRecord], f: Filters, valid: set[str] | None = None) -> dict[str, float]:
+def tribal_keys(data: StateData, keys: AreaKeys | None = None) -> set[str]:
+    """Designated tribal areas: real aid recipients, but not counties, so never ranked as one."""
+    keys = keys or AreaKeys()
+    found = {keys.decl(d) for d in data.declarations if d.county and d.is_tribal}
+    found |= {keys.record(r) for r in data.records if is_tribal_area(r.county)}
+    return found
+
+
+def _attributable(r: AidRecord, valid: set[str] | None, keys: AreaKeys) -> bool:
+    return r.county == "Statewide" or valid is None or keys.record(r) in valid
+
+
+def county_totals(records: list[AidRecord], f: Filters, valid: set[str] | None = None,
+                  keys: AreaKeys | None = None) -> dict[str, float]:
     """Total aid per county key (statewide rows and non-designated names excluded)."""
+    keys = keys or AreaKeys()
     totals: dict[str, float] = defaultdict(float)
     for r in records:
-        if r.county != "Statewide" and _attributable(r, valid) and record_matches(r, f):
-            totals[county_key(r.county)] += r.amount
+        if r.county != "Statewide" and _attributable(r, valid, keys) and record_matches(r, f):
+            totals[keys.record(r)] += r.amount
     return dict(totals)
 
 
-def county_declarations(declarations: list[Declaration], county: str, f: Filters) -> list[Declaration]:
-    key = county_key(county)
+def county_declarations(declarations: list[Declaration], key: str, f: Filters,
+                        keys: AreaKeys | None = None) -> list[Declaration]:
+    keys = keys or AreaKeys()
     seen: dict[int, Declaration] = {}
     for d in sorted(declarations, key=lambda d: d.declaration_date):
-        if county_key(d.county) == key and declaration_matches(d, f):
+        if keys.decl(d) == key and declaration_matches(d, f):
             seen.setdefault(d.disaster_number, d)
     return sorted(seen.values(), key=lambda d: d.declaration_date, reverse=True)
 
 
-def known_counties(data: StateData) -> dict[str, str]:
-    """county key -> display name, across declarations and aid records."""
+def known_counties(data: StateData, keys: AreaKeys | None = None) -> dict[str, str]:
+    """county key -> display name ('Travis', 'Doña Ana'), across declarations and aid records."""
+    keys = keys or AreaKeys()
     names: dict[str, str] = {}
     for d in data.declarations:
         if d.county:
-            names.setdefault(county_key(d.county), d.county)
+            k = keys.decl(d)
+            info = keys.info(k)
+            names.setdefault(k, info.base if info else d.county)
     for r in data.records:
         if r.county and r.county != "Statewide":
-            names.setdefault(county_key(r.county), r.county)
+            k = keys.record(r)
+            info = keys.info(k)
+            names.setdefault(k, info.base if info else r.county)
     return names
 
 
-def summarize(data: StateData, county: str, f: Filters, population: PopulationAdapter) -> CountySummary:
-    key = county_key(county)
-    display = known_counties(data).get(key, county)
+def find_county(data: StateData, name: str, population: PopulationAdapter | None = None) -> tuple[str, str] | None:
+    """(key, display name) of a county present in the data, or None."""
+    keys = area_keys(data, population)
+    key = keys.query(name)
+    display = known_counties(data, keys).get(key)
+    return (key, display) if display else None
 
-    valid = valid_area_keys(data)
+
+def _population(keys: AreaKeys, key: str, state: str, display: str,
+                population: PopulationAdapter) -> int | None:
+    info = keys.info(key)
+    if info and info.population:
+        return info.population
+    fig = population.county_population(state, display)
+    return fig.value if fig else None
+
+
+def summarize(data: StateData, county: str, f: Filters, population: PopulationAdapter) -> CountySummary:
+    keys = area_keys(data, population)
+    key = keys.query(county)
+    info = keys.info(key)
+    display = known_counties(data, keys).get(key) or (info.base if info else county)
+
+    valid = valid_area_keys(data, keys)
     by_program = {p: 0.0 for p in PROGRAMS}
     undated = unmatched = 0.0
     state_total = 0.0
     for r in data.records:
-        if r.year is None and not f.disaster and county_key(r.county) == key:
+        mine = keys.record(r) == key
+        if r.year is None and not f.disaster and mine:
             undated += r.amount
         if not record_matches(r, f):
             continue
-        if not _attributable(r, valid):
+        if not _attributable(r, valid, keys):
             unmatched += r.amount
             continue
         state_total += r.amount
-        if county_key(r.county) == key:
+        if mine:
             by_program[r.program] += r.amount
 
-    tribal = tribal_keys(data)
-    totals = {k: v for k, v in county_totals(data.records, f, valid).items() if k not in tribal}
+    tribal = tribal_keys(data, keys)
+    totals = {k: v for k, v in county_totals(data.records, f, valid, keys).items() if k not in tribal}
     ranked = sorted((v for v in totals.values() if v > 0), reverse=True)
-    mine = totals.get(key, 0.0)
-    rank = (1 + sum(1 for v in ranked if v > mine)) if mine > 0 else None
+    mine_total = totals.get(key, 0.0)
+    rank = (1 + sum(1 for v in ranked if v > mine_total)) if mine_total > 0 else None
 
-    cpop = population.county_population(data.state, display)
+    cpop = _population(keys, key, data.state, display, population)
     spop = population.state_population(data.state)
     return CountySummary(
         county=display,
         state=data.state,
         filters=f,
         by_program=by_program,
-        declarations=county_declarations(data.declarations, display, f),
-        population=cpop.value if cpop else None,
+        declarations=county_declarations(data.declarations, key, f, keys),
+        population=cpop,
         state_total=state_total,
         state_population=spop.value if spop else None,
         rank=rank,
         rank_of=len(ranked),
-        population_source=(cpop or spop).source if (cpop or spop) else None,
+        population_source=spop.source if spop else None,
         provenance=dict(data.provenance),
         undated_excluded=undated,
         unmatched_excluded=unmatched,
+        area_label=info.name if info else None,
+        key=key,
     )
 
 
@@ -206,6 +255,7 @@ class RankRow:
     county: str
     total: float
     population: int | None
+    area: str = ""  # "Harris County", "Orleans Parish"
 
     @property
     def per_capita(self) -> float | None:
@@ -231,18 +281,20 @@ class Ranking:
 
 def rank_counties(data: StateData, f: Filters, population: PopulationAdapter, *, metric: RankMetric = "total",
                   n: int = 5, order: Literal["most", "least"] = "most") -> Ranking:
-    valid = valid_area_keys(data)
-    tribal = tribal_keys(data)
-    names = known_counties(data)
-    totals = {k: v for k, v in county_totals(data.records, f, valid).items() if k not in tribal and v > 0}
-    state_total = sum(r.amount for r in data.records if record_matches(r, f) and _attributable(r, valid))
+    keys = area_keys(data, population)
+    valid = valid_area_keys(data, keys)
+    tribal = tribal_keys(data, keys)
+    names = known_counties(data, keys)
+    totals = {k: v for k, v in county_totals(data.records, f, valid, keys).items() if k not in tribal and v > 0}
+    state_total = sum(r.amount for r in data.records if record_matches(r, f) and _attributable(r, valid, keys))
 
     rows: list[RankRow] = []
     no_pop = small = 0
     for key, total in totals.items():
         name = names.get(key, key)
-        pop = population.county_population(data.state, name)
-        row = RankRow(name, total, pop.value if pop else None)
+        info = keys.info(key)
+        row = RankRow(name, total, _population(keys, key, data.state, name, population),
+                      info.name if info else area_name(name, data.state))
         if metric == "per_person":
             if row.population is None:
                 no_pop += 1
@@ -277,16 +329,16 @@ class Breakdown:
         return sum(by_program.values())
 
 
-def _county_records(data: StateData, county: str, f: Filters) -> list[AidRecord]:
-    key = county_key(county)
-    valid = valid_area_keys(data)
+def _county_records(data: StateData, key: str, f: Filters, population: PopulationAdapter | None) -> list[AidRecord]:
+    keys = area_keys(data, population)
+    valid = valid_area_keys(data, keys)
     return [r for r in data.records
-            if county_key(r.county) == key and record_matches(r, f) and _attributable(r, valid)]
+            if keys.record(r) == key and record_matches(r, f) and _attributable(r, valid, keys)]
 
 
-def by_year(data: StateData, summary: CountySummary) -> Breakdown:
+def by_year(data: StateData, summary: CountySummary, population: PopulationAdapter | None = None) -> Breakdown:
     years: dict[int, dict[str, float]] = defaultdict(lambda: {p: 0.0 for p in PROGRAMS})
-    for r in _county_records(data, summary.county, summary.filters):
+    for r in _county_records(data, summary.key, summary.filters, population):
         if r.year is not None:
             years[r.year][r.program] += r.amount
     decls: dict[int, int] = defaultdict(int)
@@ -296,10 +348,11 @@ def by_year(data: StateData, summary: CountySummary) -> Breakdown:
     return Breakdown(summary, sorted(years.items()), dict(decls))
 
 
-def by_disaster(data: StateData, summary: CountySummary) -> Breakdown:
+def by_disaster(data: StateData, summary: CountySummary,
+                population: PopulationAdapter | None = None) -> Breakdown:
     """Biggest disasters first. Key None = mitigation grants not tied to a disaster (e.g. BRIC, FMA)."""
     groups: dict[int | None, dict[str, float]] = defaultdict(lambda: {p: 0.0 for p in PROGRAMS})
-    for r in _county_records(data, summary.county, summary.filters):
+    for r in _county_records(data, summary.key, summary.filters, population):
         # one row per named event: Uri's DR-4586 and EM-3554 are one disaster to a reader
         key = canonical_number(r.disaster_number, data.state) if r.disaster_number is not None else None
         groups[key][r.program] += r.amount

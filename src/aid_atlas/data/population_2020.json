@@ -1,0 +1,1082 @@
+{
+ "_meta": {
+  "source": "U.S. Census Bureau, April 1 2020 population base (Vintage 2024 county file)",
+  "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+  "field": "ESTIMATESBASE2020",
+  "built": "2026-12-12",
+  "note": "Every state total, plus every county of: TX. Real Census figures (not sample). Other states' counties come from the same file at runtime (CensusPopulation)."
+ },
+ "states": {
+  "AK": 733395,
+  "AL": 5025369,
+  "AR": 3011553,
+  "AZ": 7158110,
+  "CA": 39555674,
+  "CO": 5775324,
+  "CT": 3607701,
+  "DC": 689545,
+  "DE": 989955,
+  "FL": 21538192,
+  "GA": 10713755,
+  "HI": 1455252,
+  "IA": 3190546,
+  "ID": 1839140,
+  "IL": 12821814,
+  "IN": 6786587,
+  "KS": 2937745,
+  "KY": 4506302,
+  "LA": 4657874,
+  "MA": 7033132,
+  "MD": 6181629,
+  "ME": 1363196,
+  "MI": 10079338,
+  "MN": 5706692,
+  "MO": 6154854,
+  "MS": 2961278,
+  "MT": 1084216,
+  "NC": 10441499,
+  "ND": 779046,
+  "NE": 1961996,
+  "NH": 1377546,
+  "NJ": 9289014,
+  "NM": 2117555,
+  "NV": 3105595,
+  "NY": 20203772,
+  "OH": 11799453,
+  "OK": 3959405,
+  "OR": 4237224,
+  "PA": 13002909,
+  "RI": 1097354,
+  "SC": 5118252,
+  "SD": 886729,
+  "TN": 6912347,
+  "TX": 29149458,
+  "UT": 3271608,
+  "VA": 8631388,
+  "VT": 643082,
+  "WA": 7707586,
+  "WI": 5894170,
+  "WV": 1793736,
+  "WY": 576844
+ },
+ "counties": {
+  "TX": {
+   "48001": [
+    "Anderson County",
+    57927
+   ],
+   "48003": [
+    "Andrews County",
+    18611
+   ],
+   "48005": [
+    "Angelina County",
+    86512
+   ],
+   "48007": [
+    "Aransas County",
+    23835
+   ],
+   "48009": [
+    "Archer County",
+    8554
+   ],
+   "48011": [
+    "Armstrong County",
+    1848
+   ],
+   "48013": [
+    "Atascosa County",
+    49134
+   ],
+   "48015": [
+    "Austin County",
+    30167
+   ],
+   "48017": [
+    "Bailey County",
+    6903
+   ],
+   "48019": [
+    "Bandera County",
+    20842
+   ],
+   "48021": [
+    "Bastrop County",
+    97230
+   ],
+   "48023": [
+    "Baylor County",
+    3465
+   ],
+   "48025": [
+    "Bee County",
+    31054
+   ],
+   "48027": [
+    "Bell County",
+    370790
+   ],
+   "48029": [
+    "Bexar County",
+    2009323
+   ],
+   "48031": [
+    "Blanco County",
+    11377
+   ],
+   "48033": [
+    "Borden County",
+    629
+   ],
+   "48035": [
+    "Bosque County",
+    18229
+   ],
+   "48037": [
+    "Bowie County",
+    92892
+   ],
+   "48039": [
+    "Brazoria County",
+    372040
+   ],
+   "48041": [
+    "Brazos County",
+    233849
+   ],
+   "48043": [
+    "Brewster County",
+    9547
+   ],
+   "48045": [
+    "Briscoe County",
+    1437
+   ],
+   "48047": [
+    "Brooks County",
+    7127
+   ],
+   "48049": [
+    "Brown County",
+    38107
+   ],
+   "48051": [
+    "Burleson County",
+    17642
+   ],
+   "48053": [
+    "Burnet County",
+    49123
+   ],
+   "48055": [
+    "Caldwell County",
+    45879
+   ],
+   "48057": [
+    "Calhoun County",
+    20104
+   ],
+   "48059": [
+    "Callahan County",
+    13710
+   ],
+   "48061": [
+    "Cameron County",
+    421126
+   ],
+   "48063": [
+    "Camp County",
+    12466
+   ],
+   "48065": [
+    "Carson County",
+    5801
+   ],
+   "48067": [
+    "Cass County",
+    28448
+   ],
+   "48069": [
+    "Castro County",
+    7372
+   ],
+   "48071": [
+    "Chambers County",
+    46543
+   ],
+   "48073": [
+    "Cherokee County",
+    50529
+   ],
+   "48075": [
+    "Childress County",
+    6667
+   ],
+   "48077": [
+    "Clay County",
+    10217
+   ],
+   "48079": [
+    "Cochran County",
+    2550
+   ],
+   "48081": [
+    "Coke County",
+    3305
+   ],
+   "48083": [
+    "Coleman County",
+    7682
+   ],
+   "48085": [
+    "Collin County",
+    1066331
+   ],
+   "48087": [
+    "Collingsworth County",
+    2653
+   ],
+   "48089": [
+    "Colorado County",
+    20640
+   ],
+   "48091": [
+    "Comal County",
+    161466
+   ],
+   "48093": [
+    "Comanche County",
+    13591
+   ],
+   "48095": [
+    "Concho County",
+    3300
+   ],
+   "48097": [
+    "Cooke County",
+    41669
+   ],
+   "48099": [
+    "Coryell County",
+    83088
+   ],
+   "48101": [
+    "Cottle County",
+    1380
+   ],
+   "48103": [
+    "Crane County",
+    4676
+   ],
+   "48105": [
+    "Crockett County",
+    3097
+   ],
+   "48107": [
+    "Crosby County",
+    5126
+   ],
+   "48109": [
+    "Culberson County",
+    2187
+   ],
+   "48111": [
+    "Dallam County",
+    7134
+   ],
+   "48113": [
+    "Dallas County",
+    2611995
+   ],
+   "48115": [
+    "Dawson County",
+    12457
+   ],
+   "48117": [
+    "Deaf Smith County",
+    18584
+   ],
+   "48119": [
+    "Delta County",
+    5226
+   ],
+   "48121": [
+    "Denton County",
+    906485
+   ],
+   "48123": [
+    "DeWitt County",
+    19828
+   ],
+   "48125": [
+    "Dickens County",
+    1771
+   ],
+   "48127": [
+    "Dimmit County",
+    8615
+   ],
+   "48129": [
+    "Donley County",
+    3262
+   ],
+   "48131": [
+    "Duval County",
+    9828
+   ],
+   "48133": [
+    "Eastland County",
+    17750
+   ],
+   "48135": [
+    "Ector County",
+    165182
+   ],
+   "48137": [
+    "Edwards County",
+    1423
+   ],
+   "48139": [
+    "Ellis County",
+    192451
+   ],
+   "48141": [
+    "El Paso County",
+    865710
+   ],
+   "48143": [
+    "Erath County",
+    42543
+   ],
+   "48145": [
+    "Falls County",
+    16969
+   ],
+   "48147": [
+    "Fannin County",
+    35837
+   ],
+   "48149": [
+    "Fayette County",
+    24473
+   ],
+   "48151": [
+    "Fisher County",
+    3672
+   ],
+   "48153": [
+    "Floyd County",
+    5401
+   ],
+   "48155": [
+    "Foard County",
+    1097
+   ],
+   "48157": [
+    "Fort Bend County",
+    822989
+   ],
+   "48159": [
+    "Franklin County",
+    10355
+   ],
+   "48161": [
+    "Freestone County",
+    19440
+   ],
+   "48163": [
+    "Frio County",
+    18391
+   ],
+   "48165": [
+    "Gaines County",
+    21602
+   ],
+   "48167": [
+    "Galveston County",
+    350686
+   ],
+   "48169": [
+    "Garza County",
+    5818
+   ],
+   "48171": [
+    "Gillespie County",
+    26743
+   ],
+   "48173": [
+    "Glasscock County",
+    1115
+   ],
+   "48175": [
+    "Goliad County",
+    7018
+   ],
+   "48177": [
+    "Gonzales County",
+    19657
+   ],
+   "48179": [
+    "Gray County",
+    21225
+   ],
+   "48181": [
+    "Grayson County",
+    135592
+   ],
+   "48183": [
+    "Gregg County",
+    124301
+   ],
+   "48185": [
+    "Grimes County",
+    29296
+   ],
+   "48187": [
+    "Guadalupe County",
+    172712
+   ],
+   "48189": [
+    "Hale County",
+    32526
+   ],
+   "48191": [
+    "Hall County",
+    2819
+   ],
+   "48193": [
+    "Hamilton County",
+    8220
+   ],
+   "48195": [
+    "Hansford County",
+    5273
+   ],
+   "48197": [
+    "Hardeman County",
+    3550
+   ],
+   "48199": [
+    "Hardin County",
+    56237
+   ],
+   "48201": [
+    "Harris County",
+    4731433
+   ],
+   "48203": [
+    "Harrison County",
+    68834
+   ],
+   "48205": [
+    "Hartley County",
+    5366
+   ],
+   "48207": [
+    "Haskell County",
+    5416
+   ],
+   "48209": [
+    "Hays County",
+    241069
+   ],
+   "48211": [
+    "Hemphill County",
+    3384
+   ],
+   "48213": [
+    "Henderson County",
+    82144
+   ],
+   "48215": [
+    "Hidalgo County",
+    870790
+   ],
+   "48217": [
+    "Hill County",
+    35867
+   ],
+   "48219": [
+    "Hockley County",
+    21534
+   ],
+   "48221": [
+    "Hood County",
+    61594
+   ],
+   "48223": [
+    "Hopkins County",
+    36790
+   ],
+   "48225": [
+    "Houston County",
+    22078
+   ],
+   "48227": [
+    "Howard County",
+    34860
+   ],
+   "48229": [
+    "Hudspeth County",
+    3202
+   ],
+   "48231": [
+    "Hunt County",
+    99949
+   ],
+   "48233": [
+    "Hutchinson County",
+    20620
+   ],
+   "48235": [
+    "Irion County",
+    1514
+   ],
+   "48237": [
+    "Jack County",
+    8473
+   ],
+   "48239": [
+    "Jackson County",
+    14990
+   ],
+   "48241": [
+    "Jasper County",
+    32980
+   ],
+   "48243": [
+    "Jeff Davis County",
+    1998
+   ],
+   "48245": [
+    "Jefferson County",
+    256543
+   ],
+   "48247": [
+    "Jim Hogg County",
+    4835
+   ],
+   "48249": [
+    "Jim Wells County",
+    38901
+   ],
+   "48251": [
+    "Johnson County",
+    179995
+   ],
+   "48253": [
+    "Jones County",
+    19663
+   ],
+   "48255": [
+    "Karnes County",
+    14771
+   ],
+   "48257": [
+    "Kaufman County",
+    145330
+   ],
+   "48259": [
+    "Kendall County",
+    44303
+   ],
+   "48261": [
+    "Kenedy County",
+    351
+   ],
+   "48263": [
+    "Kent County",
+    751
+   ],
+   "48265": [
+    "Kerr County",
+    52598
+   ],
+   "48267": [
+    "Kimble County",
+    4282
+   ],
+   "48269": [
+    "King County",
+    263
+   ],
+   "48271": [
+    "Kinney County",
+    3131
+   ],
+   "48273": [
+    "Kleberg County",
+    31040
+   ],
+   "48275": [
+    "Knox County",
+    3357
+   ],
+   "48277": [
+    "Lamar County",
+    50083
+   ],
+   "48279": [
+    "Lamb County",
+    13043
+   ],
+   "48281": [
+    "Lampasas County",
+    21625
+   ],
+   "48283": [
+    "La Salle County",
+    6660
+   ],
+   "48285": [
+    "Lavaca County",
+    20338
+   ],
+   "48287": [
+    "Lee County",
+    17482
+   ],
+   "48289": [
+    "Leon County",
+    15761
+   ],
+   "48291": [
+    "Liberty County",
+    91658
+   ],
+   "48293": [
+    "Limestone County",
+    22153
+   ],
+   "48295": [
+    "Lipscomb County",
+    3061
+   ],
+   "48297": [
+    "Live Oak County",
+    11330
+   ],
+   "48299": [
+    "Llano County",
+    21277
+   ],
+   "48301": [
+    "Loving County",
+    65
+   ],
+   "48303": [
+    "Lubbock County",
+    310635
+   ],
+   "48305": [
+    "Lynn County",
+    5590
+   ],
+   "48307": [
+    "McCulloch County",
+    7629
+   ],
+   "48309": [
+    "McLennan County",
+    260582
+   ],
+   "48311": [
+    "McMullen County",
+    599
+   ],
+   "48313": [
+    "Madison County",
+    13461
+   ],
+   "48315": [
+    "Marion County",
+    9843
+   ],
+   "48317": [
+    "Martin County",
+    5247
+   ],
+   "48319": [
+    "Mason County",
+    3951
+   ],
+   "48321": [
+    "Matagorda County",
+    36258
+   ],
+   "48323": [
+    "Maverick County",
+    57881
+   ],
+   "48325": [
+    "Medina County",
+    50857
+   ],
+   "48327": [
+    "Menard County",
+    1964
+   ],
+   "48329": [
+    "Midland County",
+    170340
+   ],
+   "48331": [
+    "Milam County",
+    24749
+   ],
+   "48333": [
+    "Mills County",
+    4455
+   ],
+   "48335": [
+    "Mitchell County",
+    8992
+   ],
+   "48337": [
+    "Montague County",
+    20011
+   ],
+   "48339": [
+    "Montgomery County",
+    620567
+   ],
+   "48341": [
+    "Moore County",
+    21363
+   ],
+   "48343": [
+    "Morris County",
+    11971
+   ],
+   "48345": [
+    "Motley County",
+    1064
+   ],
+   "48347": [
+    "Nacogdoches County",
+    64669
+   ],
+   "48349": [
+    "Navarro County",
+    52645
+   ],
+   "48351": [
+    "Newton County",
+    12218
+   ],
+   "48353": [
+    "Nolan County",
+    14741
+   ],
+   "48355": [
+    "Nueces County",
+    353357
+   ],
+   "48357": [
+    "Ochiltree County",
+    10013
+   ],
+   "48359": [
+    "Oldham County",
+    1758
+   ],
+   "48361": [
+    "Orange County",
+    84815
+   ],
+   "48363": [
+    "Palo Pinto County",
+    28408
+   ],
+   "48365": [
+    "Panola County",
+    22496
+   ],
+   "48367": [
+    "Parker County",
+    148221
+   ],
+   "48369": [
+    "Parmer County",
+    9870
+   ],
+   "48371": [
+    "Pecos County",
+    15193
+   ],
+   "48373": [
+    "Polk County",
+    50118
+   ],
+   "48375": [
+    "Potter County",
+    118557
+   ],
+   "48377": [
+    "Presidio County",
+    6131
+   ],
+   "48379": [
+    "Rains County",
+    12154
+   ],
+   "48381": [
+    "Randall County",
+    140741
+   ],
+   "48383": [
+    "Reagan County",
+    3427
+   ],
+   "48385": [
+    "Real County",
+    2758
+   ],
+   "48387": [
+    "Red River County",
+    11584
+   ],
+   "48389": [
+    "Reeves County",
+    14745
+   ],
+   "48391": [
+    "Refugio County",
+    6736
+   ],
+   "48393": [
+    "Roberts County",
+    829
+   ],
+   "48395": [
+    "Robertson County",
+    16754
+   ],
+   "48397": [
+    "Rockwall County",
+    107884
+   ],
+   "48399": [
+    "Runnels County",
+    9900
+   ],
+   "48401": [
+    "Rusk County",
+    52216
+   ],
+   "48403": [
+    "Sabine County",
+    9894
+   ],
+   "48405": [
+    "San Augustine County",
+    7923
+   ],
+   "48407": [
+    "San Jacinto County",
+    27400
+   ],
+   "48409": [
+    "San Patricio County",
+    68753
+   ],
+   "48411": [
+    "San Saba County",
+    5725
+   ],
+   "48413": [
+    "Schleicher County",
+    2452
+   ],
+   "48415": [
+    "Scurry County",
+    16910
+   ],
+   "48417": [
+    "Shackelford County",
+    3106
+   ],
+   "48419": [
+    "Shelby County",
+    24140
+   ],
+   "48421": [
+    "Sherman County",
+    2784
+   ],
+   "48423": [
+    "Smith County",
+    233480
+   ],
+   "48425": [
+    "Somervell County",
+    9205
+   ],
+   "48427": [
+    "Starr County",
+    65921
+   ],
+   "48429": [
+    "Stephens County",
+    9099
+   ],
+   "48431": [
+    "Sterling County",
+    1372
+   ],
+   "48433": [
+    "Stonewall County",
+    1245
+   ],
+   "48435": [
+    "Sutton County",
+    3374
+   ],
+   "48437": [
+    "Swisher County",
+    6973
+   ],
+   "48439": [
+    "Tarrant County",
+    2110999
+   ],
+   "48441": [
+    "Taylor County",
+    143238
+   ],
+   "48443": [
+    "Terrell County",
+    760
+   ],
+   "48445": [
+    "Terry County",
+    11827
+   ],
+   "48447": [
+    "Throckmorton County",
+    1441
+   ],
+   "48449": [
+    "Titus County",
+    31241
+   ],
+   "48451": [
+    "Tom Green County",
+    120005
+   ],
+   "48453": [
+    "Travis County",
+    1290151
+   ],
+   "48455": [
+    "Trinity County",
+    13604
+   ],
+   "48457": [
+    "Tyler County",
+    19817
+   ],
+   "48459": [
+    "Upshur County",
+    40886
+   ],
+   "48461": [
+    "Upton County",
+    3310
+   ],
+   "48463": [
+    "Uvalde County",
+    24566
+   ],
+   "48465": [
+    "Val Verde County",
+    47588
+   ],
+   "48467": [
+    "Van Zandt County",
+    59534
+   ],
+   "48469": [
+    "Victoria County",
+    91322
+   ],
+   "48471": [
+    "Walker County",
+    76408
+   ],
+   "48473": [
+    "Waller County",
+    56750
+   ],
+   "48475": [
+    "Ward County",
+    11643
+   ],
+   "48477": [
+    "Washington County",
+    35797
+   ],
+   "48479": [
+    "Webb County",
+    267114
+   ],
+   "48481": [
+    "Wharton County",
+    41590
+   ],
+   "48483": [
+    "Wheeler County",
+    4987
+   ],
+   "48485": [
+    "Wichita County",
+    129360
+   ],
+   "48487": [
+    "Wilbarger County",
+    12890
+   ],
+   "48489": [
+    "Willacy County",
+    20162
+   ],
+   "48491": [
+    "Williamson County",
+    609057
+   ],
+   "48493": [
+    "Wilson County",
+    49750
+   ],
+   "48495": [
+    "Winkler County",
+    7791
+   ],
+   "48497": [
+    "Wise County",
+    68618
+   ],
+   "48499": [
+    "Wood County",
+    44849
+   ],
+   "48501": [
+    "Yoakum County",
+    7691
+   ],
+   "48503": [
+    "Young County",
+    17864
+   ],
+   "48505": [
+    "Zapata County",
+    13888
+   ],
+   "48507": [
+    "Zavala County",
+    9667
+   ]
+  }
+ }
+}

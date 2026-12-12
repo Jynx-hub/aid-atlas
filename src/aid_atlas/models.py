@@ -46,6 +46,7 @@ class AidRecord:
     year: int | None
     amount: float
     dataset: str  # dataset key, e.g. "pa_projects"
+    fips: str | None = None  # 5-digit county FIPS when the source row carries one (PA projects)
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,7 @@ class StateData:
     declarations: list[Declaration]
     records: list[AidRecord]
     provenance: dict[str, DatasetProvenance] = field(default_factory=dict)
+    cache: dict = field(default_factory=dict, repr=False, compare=False)  # derived lookups (analysis)
 
     @property
     def any_sample(self) -> bool:

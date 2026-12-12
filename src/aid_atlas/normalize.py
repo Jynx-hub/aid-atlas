@@ -106,6 +106,10 @@ def pa_records(rows: Iterable[dict[str, Any]], dataset: str, years: dict[int, in
         when = _to_date(r.get("declarationDate"))
         county = clean_county(r.get("county"))
         year = when.year if when else (years.get(number) if number is not None else None)
+        st, co = str(r.get("stateNumberCode") or "").strip(), str(r.get("countyCode") or "").strip()
+        # "Statewide" projects carry the capital's county code (Travis for Texas): never a county FIPS
+        fips = (f"{st.zfill(2)}{co.zfill(3)}" if is_county_area(county) and st.isdigit() and co.isdigit()
+                and int(co) > 0 else None)
         out.append(
             AidRecord(
                 program="PA",
@@ -115,6 +119,7 @@ def pa_records(rows: Iterable[dict[str, Any]], dataset: str, years: dict[int, in
                 year=year,
                 amount=_to_float(r.get("federalShareObligated")),
                 dataset=dataset,
+                fips=fips,
             )
         )
     return out

@@ -45,6 +45,11 @@ class Settings:
         )
 
     @property
+    def census_cache_dir(self) -> Path:
+        """Census population file cache (inside the git-ignored cache dir)."""
+        return self.cache_dir / "census"
+
+    @property
     def narration_ready(self) -> bool:
         """Narration runs only when explicitly enabled AND fully configured."""
         return bool(

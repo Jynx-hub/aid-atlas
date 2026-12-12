@@ -19,10 +19,10 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
       (answer from sample with a "fetching live data" note, finish warming in the background).
 
 ## Day 3: Coverage
-- [ ] Census population adapter (all counties, all states) behind `PopulationAdapter`; keep the bundled table as fallback.
+- [x] Census population adapter (all counties, all states) behind `PopulationAdapter`; keep the bundled table as fallback.
 - [ ] Cross-state comparisons ("compare Orleans Parish, LA").
 - [x] More named disasters (Katrina, Sandy, Maria, Ian, Helene, Milton, 2025 Hill Country floods DR-4879).
-- [ ] County FIPS matching to remove name-matching edge cases (St./Saint, Doña Ana, independent cities).
+- [x] County FIPS matching to remove name-matching edge cases (St./Saint, Doña Ana, independent cities).
 
 ## Day 4: Answer quality
 - [x] Year-by-year breakdown ("by year"), top disasters for a county ("biggest disasters").
@@ -46,5 +46,5 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 
 ## Known limitations (be upfront with judges)
 - Bundled sample dollar amounts are illustrative. Real numbers need live mode.
-- IA = IHP only; rank is among counties with matching records; per-capita uses 2020 population.
+- IA = IHP only; rank is among counties with matching records; per-capita uses the April 2020 population base.
 - First live query for a big state downloads statewide datasets (minutes); cached for 7 days afterwards.
