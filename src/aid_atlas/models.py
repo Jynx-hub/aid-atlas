@@ -91,18 +91,25 @@ class DisasterFilter:
     disaster_numbers: frozenset[int]
 
 
+PROGRAM_NAMES: dict[str, str] = {"IA": "Individual Assistance", "PA": "Public Assistance", "HM": "Hazard Mitigation"}
+
+
 @dataclass(frozen=True)
 class Filters:
     since_year: int
     disaster: DisasterFilter | None = None
+    program: Program | None = None  # None = all three programs
 
     def describe(self) -> str:
-        if self.disaster:
-            return f"{self.disaster.label} only"
-        return f"since {self.since_year}"
+        when = f"{self.disaster.label} only" if self.disaster else f"since {self.since_year}"
+        return f"{when}, {PROGRAM_NAMES[self.program]} only" if self.program else when
 
     def phrase(self) -> str:
         """For running text: 'since 2005' / 'for Winter Storm Uri (DR-4586-TX)'."""
         if self.disaster:
             return f"for {self.disaster.label}"
         return f"since {self.since_year}"
+
+    def what(self) -> str:
+        """What is being counted: 'FEMA aid' or one program's name."""
+        return PROGRAM_NAMES[self.program] if self.program else "FEMA aid"

@@ -13,10 +13,18 @@ from datetime import date
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 
-from .analysis import known_counties, summarize
+from .analysis import by_disaster, by_year, known_counties, rank_counties, summarize
 from .config import DEFAULT_SINCE_YEAR, Settings
 from .disasters import resolve_disaster
-from .formatter import METHODOLOGY, render_comparison, render_summary, sources_block
+from .formatter import (
+    METHODOLOGY,
+    render_by_disaster,
+    render_by_year,
+    render_comparison,
+    render_ranking,
+    render_summary,
+    sources_block,
+)
 from .geo import area_name, county_key, state_name
 from .models import DisasterFilter, Filters, StateData
 from .narration import Narrator
@@ -31,7 +39,9 @@ Ask things like:
 - *How much FEMA aid has Travis County TX received since 2005, and how does it compare per person vs Texas?*
 - *compare Harris* (side-by-side with the county you're on)
 - *just Winter Storm Uri* (filter to one disaster; also Harvey, Ike, Beryl, COVID, or `DR-4586`)
-- *all disasters* (drop the filter), *since 2015*, *what about Galveston?*
+- *by year*, *biggest disasters*, *only public assistance* (or individual assistance / hazard mitigation)
+- *which Texas county got the most FEMA aid?*, *top 5 per person*
+- *all disasters* / *all programs* (drop a filter), *since 2015*, *what about Galveston?*
 - *sources* (how the numbers are computed), *reset* (forget this conversation)
 
 I report Individual Assistance, Public Assistance and Hazard Mitigation dollars, the number of
@@ -47,6 +57,7 @@ class ConversationContext:
     compare: list[str] = field(default_factory=list)
     since_year: int = DEFAULT_SINCE_YEAR
     disaster: DisasterFilter | None = None
+    program: str | None = None
     updated_at: float = field(default_factory=time.time)
 
 
@@ -116,15 +127,18 @@ class AidAtlas:
             provenance = self.repo.load_state(ctx.state).provenance if ctx.state else None
             return METHODOLOGY + "\n\n" + sources_block(provenance)
         if q.intent == Intent.RANKING:
-            return ("I can't rank every county in one answer yet. Ask about one county and I'll show its rank "
-                    "among the state's counties, e.g. *Harris County TX since 2005*, then *compare Travis*.")
+            ctx = self.memory.get(sender)
+            reply = self._ranking(ctx, q)
+            if ctx.county is None and q.state and q.state != ctx.state:  # remember it for "top 5 per person"
+                self.memory.put(sender, replace(ctx, state=q.state))
+            return reply
 
         ctx = self.memory.get(sender)
         result = self._apply(q, ctx)
         if isinstance(result, str):  # clarification / error; context unchanged
             return result
         self.memory.put(sender, result)
-        return self._answer(result)
+        return self._answer(result, q.view)
 
     # -- context merging -----------------------------------------------------------------
 
@@ -135,6 +149,8 @@ class AidAtlas:
         if q.since_year is not None:
             new.since_year = q.since_year
             new.disaster = None
+        if q.clear_program:
+            new.program = None
 
         if q.intent == Intent.SUMMARY:
             if q.county:
@@ -142,9 +158,11 @@ class AidAtlas:
                 if state is None:
                     return f"Which state is {q.county} County in? Try *{q.county} County, TX*."
                 new.county, new.state, new.compare = q.county, state, []
-                new.disaster = None
+                new.disaster, new.program = None, None
             elif not ctx.county:
                 return self._need_county()
+            if q.program:
+                new.program = q.program
             if q.disaster_text:
                 return self._with_disaster(new, q.disaster_text)
             return new
@@ -162,6 +180,7 @@ class AidAtlas:
             if county_key(q.compare_county) == county_key(new.county):
                 return f"That's the county we're already looking at ({new.county})."
             new.compare = [q.compare_county]
+            new.program = q.program or new.program
             return new
 
         if q.intent == Intent.FILTER:
@@ -176,8 +195,8 @@ class AidAtlas:
             return new
 
         if ctx.county and q.state is None:
-            return ("I didn't catch that. Try *compare Harris*, *just Winter Storm Uri*, *since 2015*, "
-                    "*all disasters*, or *help*.")
+            return ("I didn't catch that. Try *compare Harris*, *just Winter Storm Uri*, *by year*, "
+                    "*biggest disasters*, *only public assistance*, *since 2015*, or *help*.")
         return self._need_county()
 
     def _with_disaster(self, ctx: ConversationContext, text: str) -> ConversationContext | str:
@@ -211,9 +230,25 @@ class AidAtlas:
 
     # -- answering ---------------------------------------------------------------------------
 
-    def _answer(self, ctx: ConversationContext) -> str:
+    def _ranking(self, ctx: ConversationContext, q: ParsedQuery) -> str:
+        """Statewide ranking. Reuses the conversation's year/disaster/program filters for the same state."""
+        state = q.state or ctx.state
+        if state is None:
+            return "Which state should I rank? Try *which Texas county got the most FEMA aid?*"
+        if q.since_year is not None and q.since_year > date.today().year:
+            return f"{q.since_year} is in the future. Try a year like *since 2015*."
+        same = ctx.state == state
+        since = q.since_year or (ctx.since_year if same else DEFAULT_SINCE_YEAR)
+        disaster = ctx.disaster if same and q.since_year is None else None
+        program = q.program or (None if q.clear_program or not same else ctx.program)
+        data = self.repo.load_state(state)
+        ranking = rank_counties(data, Filters(since, disaster, program), self.population,
+                                metric=q.rank_metric, n=q.rank_n, order=q.rank_order)
+        return render_ranking(ranking)
+
+    def _answer(self, ctx: ConversationContext, view: str | None = None) -> str:
         data = self.repo.load_state(ctx.state)
-        filters = Filters(ctx.since_year, ctx.disaster)
+        filters = Filters(ctx.since_year, ctx.disaster, ctx.program)
         main = summarize(data, ctx.county, filters, self.population)
         if ctx.compare:
             # A county unknown to the data is likely a typo: say so. A known county with nothing
@@ -228,6 +263,10 @@ class AidAtlas:
             body = render_comparison([main, *others])
         elif not main.has_data:
             return self._no_data(ctx, data)
+        elif view == "by_year":
+            body = render_by_year(by_year(data, main))
+        elif view == "disasters":
+            body = render_by_disaster(by_disaster(data, main), data.declarations)
         else:
             body = render_summary(main)
         return self._narrate(body)
@@ -242,7 +281,7 @@ class AidAtlas:
 
     def _no_data(self, ctx: ConversationContext, data: StateData) -> str:
         msg = (f"I found no FEMA aid records or declarations for **{area_name(ctx.county, ctx.state)}, {ctx.state}** "
-               f"({Filters(ctx.since_year, ctx.disaster).describe()}).")
+               f"({Filters(ctx.since_year, ctx.disaster, ctx.program).describe()}).")
         if data.any_sample:
             covered = ", ".join(load_sample()["_meta"]["covered_counties"])
             msg += (f"\n\nI'm using the bundled SAMPLE for at least one dataset, and it only covers Texas: "

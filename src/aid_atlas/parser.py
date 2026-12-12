@@ -40,6 +40,12 @@ class ParsedQuery:
     compare_state: str | None = None
     since_year: int | None = None
     disaster_text: str | None = None
+    program: str | None = None  # "IA" / "PA" / "HM": count only that program
+    clear_program: bool = False  # "all programs"
+    view: str | None = None  # "by_year" / "disasters" for one county; None = the normal summary
+    rank_n: int = 5
+    rank_metric: str = "total"  # or "per_person"
+    rank_order: str = "most"  # or "least"
 
 
 # Words that can never be part of a county name (used when scanning left from "County").
@@ -52,6 +58,8 @@ _STOPWORDS = {
     "per", "person", "capita", "resident", "total", "totals", "just", "only", "a", "an", "all",
     "disasters", "disaster", "how's", "whats", "what's", "hey", "hi", "hello", "so", "then",
     "which", "top", "most", "biggest", "largest", "highest", "every", "each",
+    "year", "years", "yearly", "annual", "public", "individual", "assistance", "hazard", "mitigation",
+    "costliest", "worst", "programs", "program",
 }
 _FILLER = _STOPWORDS | {"state", "average", "statewide", "overall", "rest", "whole"}
 
@@ -73,12 +81,34 @@ _LOWER_ABBR_RE = re.compile(
     rf"\b{_COUNTY_WORD}(,?)\s+([A-Za-z]{{2}})(?=\s*(?:[?.!,;]|$|\b(?:since|from|after|and|vs|versus)\b))",
     re.I,
 )
-# "which Texas county got the most", "top 5 counties": a statewide ranking, not one county
+# "which Texas county got the most", "top 5 counties", "top 5 per person": a statewide ranking
 _RANKING_RE = re.compile(
-    r"\b(?:(?:which|what)\b[^?]*\bcount(?:y|ies)\b[^?]*\b(?:most|least|highest|lowest|biggest|largest|top)\b"
-    r"|top\s+(?:\d+\s+)?count(?:y|ies)\b|rank(?:ing)?\s+(?:of\s+)?(?:all\s+)?(?:the\s+)?count(?:y|ies)\b)",
+    r"\b(?:(?:which|what)\b[^?]*\bcount(?:y|ies)\b[^?]*\b(?:most|least|highest|lowest|biggest|largest|top|fewest)\b"
+    r"|(?:top|bottom)\s+(?:\d{1,2}\s+)?count(?:y|ies)\b|(?:top|bottom)\s+\d{1,2}\b"
+    r"|rank(?:ing)?\s+(?:of\s+)?(?:all\s+)?(?:the\s+)?(?:\w+\s+)?count(?:y|ies)\b)",
     re.I,
 )
+_RANK_N_RE = re.compile(r"\b(?:top|bottom)\s+(\d{1,2})\b|\b(\d{1,2})\s+(?:\w+\s+)?count(?:y|ies)\b", re.I)
+_PER_PERSON_RE = re.compile(r"\bper[- ](?:person|capita|resident|head)\b|\bper-?capita\b", re.I)
+_LEAST_RE = re.compile(r"\b(?:least|lowest|fewest|smallest|bottom)\b", re.I)
+MAX_RANK_N = 25
+
+# Program filters: full names anywhere; IA / PA / HM only in "just PA" / "PA only" (PA is also Pennsylvania).
+_PROGRAM_RES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("IA", re.compile(r"\b(?:individual assistance|individual aid|individuals and households|housing assistance|ihp)\b", re.I)),
+    ("PA", re.compile(r"\bpublic assistance\b", re.I)),
+    ("HM", re.compile(r"\b(?:hazard mitigation|mitigation|hmgp|hma)\b", re.I)),
+)
+_PROGRAM_ABBR_RE = re.compile(
+    r"^\s*(?:(?:just|only)\s+(IA|PA|HM)(?:\s+only)?|(IA|PA|HM)\s+only)\s*[?.!]*\s*$", re.I)
+_ALL_PROGRAMS_RE = re.compile(r"\b(?:all|every|any)\s+programs?\b|\ball\s+(?:types\s+of\s+)?aid\b", re.I)
+_BY_YEAR_RE = re.compile(
+    r"\b(?:by|per|each|every)\s+year\b|\byear[- ]by[- ]year\b|\byearly\b|\bannual(?:ly)?\b|\bover time\b"
+    r"|\btrend\b", re.I)
+_DISASTERS_RE = re.compile(
+    r"\b(?:biggest|largest|top|costliest|most expensive|worst|main|major)\s+(?:\d{1,2}\s+)?"
+    r"(?:disasters?|declarations?|events?|storms?)\b|\bwhich disasters\b|\bby disaster\b"
+    r"|\bdisasters?\s+(?:ranked|by (?:cost|size|amount))\b", re.I)
 
 
 def parse(text: str) -> ParsedQuery:
@@ -91,9 +121,40 @@ def parse(text: str) -> ParsedQuery:
     since = _since(msg)
     counties = _counties_with_keyword(msg)
     state = _find_state(msg)
+    mods = _modifiers(msg)
 
-    if _RANKING_RE.search(msg) and len(counties) < 2:
-        return ParsedQuery(Intent.RANKING, state=state, since_year=since)
+    if mods["view"] is None and _RANKING_RE.search(msg) and len(counties) < 2:
+        m = _RANK_N_RE.search(msg)
+        n = int(m.group(1) or m.group(2)) if m else 5
+        return ParsedQuery(Intent.RANKING, state=state or _state_before_county_word(msg), since_year=since,
+                           program=mods["program"],
+                           clear_program=mods["clear_program"], rank_n=max(1, min(n, MAX_RANK_N)),
+                           rank_metric="per_person" if _PER_PERSON_RE.search(msg) else "total",
+                           rank_order="least" if _LEAST_RE.search(msg) else "most")
+    q = _parse_rest(msg, since, counties, state,
+                    modifier_only=bool(mods["program"] or mods["clear_program"] or mods["view"]))
+    for key, value in mods.items():
+        setattr(q, key, value)
+    return q
+
+
+def _modifiers(msg: str) -> dict:
+    """Program filter and answer view: they ride along with any county or follow-up message."""
+    program = None
+    m = _PROGRAM_ABBR_RE.match(msg)
+    if m:
+        program = (m.group(1) or m.group(2)).upper()
+    else:
+        for code, rx in _PROGRAM_RES:
+            if rx.search(msg):
+                program = code
+                break
+    view = "by_year" if _BY_YEAR_RE.search(msg) else "disasters" if _DISASTERS_RE.search(msg) else None
+    return {"program": program, "clear_program": bool(_ALL_PROGRAMS_RE.search(msg)), "view": view}
+
+
+def _parse_rest(msg: str, since: int | None, counties: list[str], state: str | None, *,
+                modifier_only: bool) -> ParsedQuery:
 
     # "compare Harris" / "vs Harris County" / "compare per person vs Texas" (state-only -> not a compare)
     cm = _COMPARE_RE.search(msg)
@@ -118,7 +179,7 @@ def parse(text: str) -> ParsedQuery:
         return ParsedQuery(Intent.CLEAR_FILTER, since_year=since)
 
     jm = _JUST_RE.match(msg)
-    if jm and not counties:
+    if jm and not counties and not modifier_only:
         return ParsedQuery(Intent.FILTER, disaster_text=jm.group(1), since_year=since)
 
     disaster_text = None
@@ -140,7 +201,7 @@ def parse(text: str) -> ParsedQuery:
         return ParsedQuery(Intent.FILTER, disaster_text=disaster_text, since_year=since)
     if _SOURCES_RE.search(msg):
         return ParsedQuery(Intent.SOURCES)
-    if since is not None:
+    if since is not None or modifier_only:
         return ParsedQuery(Intent.SUMMARY, since_year=since)
     return ParsedQuery(Intent.UNKNOWN, state=state)
 
@@ -199,6 +260,15 @@ def _find_state(msg: str) -> str | None:
     low = msg.lower()
     for name in sorted(STATE_BY_NAME, key=len, reverse=True):
         if re.search(rf"\b{re.escape(name)}\b(?!\s+{_COUNTY_WORD}\b)", low):
+            return STATE_BY_NAME[name]
+    return None
+
+
+def _state_before_county_word(msg: str) -> str | None:
+    """'which Texas county ...' names the state for a ranking (elsewhere 'Texas County' is a county)."""
+    low = msg.lower()
+    for name in sorted(STATE_BY_NAME, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(name)}\s+count(?:y|ies)\b", low):
             return STATE_BY_NAME[name]
     return None
 

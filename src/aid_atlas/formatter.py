@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from .analysis import CountySummary
-from .geo import state_name
-from .models import PROGRAM_LABELS, PROGRAMS, DatasetProvenance, Declaration
+from .analysis import MIN_POPULATION_PER_PERSON, Breakdown, CountySummary, Ranking
+from .disasters import name_for
+from .geo import area_name, state_name
+from .models import PROGRAM_LABELS, PROGRAM_NAMES, PROGRAMS, DatasetProvenance, Declaration, Filters
 from .openfema import DATASETS, DISASTER_PAGE_URL
 
 # Honest but small: one italic line under the headline, plus "(sample)" in the table header.
@@ -92,6 +93,10 @@ def _row_tag(provs: list[DatasetProvenance], provenance: Mapping[str, DatasetPro
     return ""
 
 
+def _programs(f: Filters) -> tuple[str, ...]:
+    return (f.program,) if f.program else PROGRAMS
+
+
 def decl_link(d: Declaration) -> str:
     return f"[{d.fema_id}]({DISASTER_PAGE_URL.format(number=d.disaster_number)})"
 
@@ -110,8 +115,8 @@ def headline(s: CountySummary) -> str:
     st = state_name(s.state)
     if s.total <= 0:
         return (f"**{s.area} had {_n(len(s.declarations), 'FEMA declaration')} {s.filters.phrase()}, "
-                f"but no matching aid dollars in these datasets.**")
-    parts = [f"**{s.area} received {money(s.total)} in FEMA aid {s.filters.phrase()}"]
+                f"but no matching {s.filters.what()} dollars in these datasets.**")
+    parts = [f"**{s.area} received {money(s.total)} in {s.filters.what()} {s.filters.phrase()}"]
     tail = []
     if s.per_capita is not None:
         pp = f"{per_person(s.per_capita)} per person"
@@ -140,7 +145,7 @@ def render_summary(s: CountySummary) -> str:
     lines = [f"### {s.area}, {s.state}: FEMA aid {s.filters.describe()}", "", headline(s), ""]
     lines += sample_note(s.provenance)
     lines += [f"| Program | {amount_header(s.provenance)} |", "|---|---:|"]
-    for p in PROGRAMS:
+    for p in _programs(s.filters):
         lines.append(f"| {PROGRAM_LABELS[p]}{_row_tag(s.program_provenance(p), s.provenance)} "
                      f"| {money(s.by_program[p])} |")
     lines += [f"| **Total** | **{money(s.total)}** |", ""]
@@ -164,7 +169,7 @@ def render_comparison(summaries: list[CountySummary]) -> str:
     unit = " (sample)" if all_sample(first.provenance) else ""
     lines.append(f"| {unit.strip()} | " + " | ".join(s.county for s in summaries) + " |")
     lines.append("|---|" + "---:|" * len(summaries))
-    for p in PROGRAMS:
+    for p in _programs(first.filters):
         lines.append(f"| {PROGRAM_LABELS[p]}{_row_tag(first.program_provenance(p), first.provenance)} | "
                      + " | ".join(money(s.by_program[p]) for s in summaries) + " |")
     lines.append("| **Total** | " + " | ".join(f"**{money(s.total)}**" for s in summaries) + " |")
@@ -199,6 +204,125 @@ def _bigger(a: CountySummary, b: CountySummary) -> str:
     if lo.total == 0:
         return f"{hi.county} got {money(hi.total)} and {lo.county} none"
     return f"{hi.county} got {times(hi.total / lo.total)} as much ({money(hi.total)} vs {money(lo.total)})"
+
+
+# -- ranking / by year / by disaster ------------------------------------------------------
+
+
+def render_ranking(r: Ranking) -> str:
+    st = state_name(r.state)
+    per = r.metric == "per_person"
+    which = "Bottom" if r.order == "least" else "Top"
+    by = f"{r.filters.what()} per person" if per else r.filters.what()
+    lines = [f"### {which} {len(r.rows)} {st} counties by {by}, {r.filters.describe()}", ""]
+    if not r.rows:
+        lines.append(f"No {st} county has matching {r.filters.what()} records {r.filters.phrase()}.")
+        if per and r.no_population:
+            lines.append(f"({r.no_population} counties with aid have no population figure in the table I have.)")
+        lines += ["", footer(r.provenance, r.population_source)]
+        return "\n".join(lines)
+
+    top = r.rows[0]
+    word = "least" if r.order == "least" else "most"
+    if per:
+        head = (f"**{area_name(top.county, r.state)} received the {word} {r.filters.what()} per person "
+                f"{r.filters.phrase()}: {per_person(top.per_capita)} per resident ({money(top.total)} total).**")
+    else:
+        share = f", {top.total / r.state_total:.0%} of the {st} total" if r.state_total > 0 else ""
+        head = (f"**{area_name(top.county, r.state)} received the {word} {r.filters.what()} {r.filters.phrase()}: "
+                f"{money(top.total)}{share}.**")
+    lines += [head, ""]
+    lines += sample_note(r.provenance)
+    unit = " (sample)" if all_sample(r.provenance) else ""
+    lines += [f"| # | County | Total{unit} | Per person |", "|---:|---|---:|---:|"]
+    start = 1 if r.order == "most" else r.counties_ranked
+    for i, row in enumerate(r.rows):
+        pos = start + i if r.order == "most" else start - i
+        lines.append(f"| {pos} | {row.county} | {money(row.total)} | {per_person(row.per_capita)} |")
+    lines.append("")
+    scope = (f"the {r.counties_ranked} counties in the bundled sample (real {st} has many more)"
+             if all_sample(r.provenance) else f"{r.counties_ranked} {st} counties with matching aid")
+    note = f"- Ranked among {scope}. Tribal areas are not counties and are not ranked."
+    if per:
+        left = []
+        if r.small_excluded:
+            left.append(f"{r.small_excluded} with under {MIN_POPULATION_PER_PERSON:,} residents")
+        if r.no_population:
+            left.append(f"{r.no_population} with no population figure")
+        if left:
+            note += " Per person leaves out " + " and ".join(left) + "."
+    lines.append(note)
+    if r.state_population and r.state_total:
+        lines.append(f"- **{st}:** {money(r.state_total)} statewide, {per_person(r.state_total / r.state_population)} "
+                     "per person.")
+    other = "total dollars" if per else "per person"
+    lines.append(f"- Next: *{top.county} County {r.state}* for its breakdown, or *top 5 {other}*.")
+    lines += ["", footer(r.provenance, r.population_source)]
+    return "\n".join(lines)
+
+
+def render_by_year(b: Breakdown) -> str:
+    s = b.summary
+    progs = _programs(s.filters)
+    lines = [f"### {s.area}, {s.state}: {s.filters.what()} by year, {s.filters.describe()}", ""]
+    if s.total > 0:
+        best_year, best = max(((y, v) for y, v in b.rows if y is not None), key=lambda kv: Breakdown.total(kv[1]))
+        lines.append(f"**{s.area}'s biggest year was {best_year}: {money(Breakdown.total(best))}, "
+                     f"{Breakdown.total(best) / s.total:.0%} of its {money(s.total)} {s.filters.phrase()}.**")
+    else:
+        lines.append(headline(s))
+    lines.append("")
+    lines += sample_note(s.provenance)
+    unit = " (sample)" if all_sample(s.provenance) else ""
+    head = " | ".join(PROGRAM_NAMES[p] for p in progs) if len(progs) > 1 else ""
+    lines.append("| Year | " + (head + " | " if head else "") + f"Total{unit} | Declarations |")
+    lines.append("|---|" + "---:|" * (len(progs) + 2 if head else 2))
+    for year, v in b.rows:
+        cells = " | ".join(money(v[p]) for p in progs) + " | " if head else ""
+        lines.append(f"| {year} | {cells}{money(Breakdown.total(v))} | {b.declarations_by_year.get(year, 0)} |")
+    lines += ["", "- _Years: declaration year (PA, housing) or fiscal year (Hazard Mitigation)._", "",
+              footer(s.provenance, s.population_source)]
+    return "\n".join(lines)
+
+
+def render_by_disaster(b: Breakdown, declarations: list[Declaration], n: int = 5) -> str:
+    s = b.summary
+    first = {}
+    for d in sorted(declarations, key=lambda d: d.declaration_date):
+        first.setdefault(d.disaster_number, d)
+
+    def label(number: int | None) -> str:
+        if number is None:
+            return "Mitigation grants not tied to a disaster (BRIC/FMA/PDM)"
+        d = first.get(number)
+        name = name_for(number, s.state) or (d.title.title() if d else f"Disaster #{number}")
+        return f"{name} ({decl_link(d)}, {d.declaration_date.year})" if d else name
+
+    lines = [f"### {s.area}, {s.state}: biggest disasters by {s.filters.what()}, {s.filters.describe()}", ""]
+    if not b.rows:
+        lines += [headline(s), "", footer(s.provenance, s.population_source)]
+        return "\n".join(lines)
+    top_number, top = b.rows[0]
+    lines += [f"**{s.area}'s costliest {'item' if top_number is None else 'disaster'} {s.filters.phrase()} was "
+              f"{label(top_number)}: {money(Breakdown.total(top))}, {Breakdown.total(top) / s.total:.0%} of its total.**",
+              ""]
+    lines += sample_note(s.provenance)
+    unit = " (sample)" if all_sample(s.provenance) else ""
+    progs = _programs(s.filters)
+    head = " | ".join(p for p in progs) if len(progs) > 1 else ""
+    lines.append("| # | Disaster | " + (head + " | " if head else "") + f"Total{unit} |")
+    lines.append("|---:|---|" + "---:|" * (len(progs) + 1 if head else 1))
+    for i, (number, v) in enumerate(b.rows[:n], 1):
+        cells = " | ".join(money(v[p]) for p in progs) + " | " if head else ""
+        lines.append(f"| {i} | {label(number)} | {cells}{money(Breakdown.total(v))} |")
+    more = len(b.rows) - n
+    lines.append("")
+    if more > 0:
+        lines.append(f"- {more} more disasters with smaller amounts. Filter to one with *just <name>*.")
+    if head:
+        lines.append("- _IA = Individual Assistance, PA = Public Assistance, HM = Hazard Mitigation._")
+    lines += ["", footer(s.provenance, s.population_source)]
+    return "\n".join(lines)
 
 
 # -- provenance + citation ------------------------------------------------------------

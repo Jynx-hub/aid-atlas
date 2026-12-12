@@ -56,6 +56,22 @@ def find_named(text: str, state: str | None = None) -> NamedDisaster | None:
     return best[1] if best else None
 
 
+def name_for(number: int, state: str) -> str | None:
+    """Popular name of a disaster number in a state ('Winter Storm Uri' for 4586 in TX)."""
+    for nd in NAMED_DISASTERS:
+        if nd.state == state.upper() and number in nd.numbers:
+            return nd.name
+    return None
+
+
+def canonical_number(number: int, state: str) -> int:
+    """First declaration number of a named event (EM-3554 -> 4586 for Uri); others unchanged."""
+    for nd in NAMED_DISASTERS:
+        if nd.state == state.upper() and number in nd.numbers:
+            return nd.numbers[0]
+    return number
+
+
 def resolve_disaster(
     text: str, state: str, declarations: Iterable[Declaration]
 ) -> DisasterFilter | list[Declaration] | None:

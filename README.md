@@ -23,6 +23,8 @@ Then keep going. Each sender gets their own conversation memory:
 
 > compare Harris
 > just Winter Storm Uri
+> by year · biggest disasters · only public assistance · all programs
+> which Texas county got the most FEMA aid? · top 5 per person
 > all disasters · since 2015 · what about Galveston? · sources · reset
 
 ## Quick start

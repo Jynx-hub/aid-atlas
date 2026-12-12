@@ -25,9 +25,9 @@ Track: Fetch.ai "Get your agent hired" (ASI:One). Status as of day 0: local MVP 
 - [ ] County FIPS matching to remove name-matching edge cases (St./Saint, Doña Ana, independent cities).
 
 ## Day 4: Answer quality
-- [ ] Year-by-year breakdown ("by year"), top disasters for a county ("biggest disasters").
+- [x] Year-by-year breakdown ("by year"), top disasters for a county ("biggest disasters").
 - [ ] Inflation-adjusted option (CPI) clearly labeled.
-- [ ] Short "how to cite" line for reporters (dataset, retrieval date, query URL).
+- [x] Short "how to cite" line for reporters (dataset, retrieval date, query URL).
 - [ ] Optional narration: test against a cheap OpenAI-compatible model (ask Steven before any paid call).
 
 ## Day 5: Hardening

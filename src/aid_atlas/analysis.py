@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from typing import Literal
 
+from .disasters import canonical_number
 from .geo import area_name, county_key, is_tribal_area
 from .models import PROGRAMS, AidRecord, Declaration, DatasetProvenance, Filters, StateData
 from .population import PopulationAdapter
@@ -80,6 +82,8 @@ class CountySummary:
 
 
 def record_matches(r: AidRecord, f: Filters) -> bool:
+    if f.program and r.program != f.program:
+        return False
     if f.disaster:
         return r.disaster_number in f.disaster.disaster_numbers
     return r.year is not None and r.year >= f.since_year
@@ -186,3 +190,118 @@ def summarize(data: StateData, county: str, f: Filters, population: PopulationAd
         undated_excluded=undated,
         unmatched_excluded=unmatched,
     )
+
+
+# -- statewide ranking ---------------------------------------------------------------
+
+# Per-person rankings skip very small counties: a $2M grant to a county of 64 people is real,
+# but it would top every per-person list and tell a reader nothing. The reply says so.
+MIN_POPULATION_PER_PERSON = 10_000
+
+RankMetric = Literal["total", "per_person"]
+
+
+@dataclass(frozen=True)
+class RankRow:
+    county: str
+    total: float
+    population: int | None
+
+    @property
+    def per_capita(self) -> float | None:
+        return self.total / self.population if self.population else None
+
+
+@dataclass
+class Ranking:
+    state: str
+    filters: Filters
+    metric: RankMetric
+    order: Literal["most", "least"]
+    rows: list[RankRow]  # the top (or bottom) n
+    counties_ranked: int  # how many counties were eligible for this metric
+    counties_with_aid: int
+    no_population: int  # counties with aid but no population figure (left out of per-person)
+    small_excluded: int  # counties under MIN_POPULATION_PER_PERSON (left out of per-person)
+    state_total: float
+    state_population: int | None
+    population_source: str | None
+    provenance: dict[str, DatasetProvenance] = field(default_factory=dict)
+
+
+def rank_counties(data: StateData, f: Filters, population: PopulationAdapter, *, metric: RankMetric = "total",
+                  n: int = 5, order: Literal["most", "least"] = "most") -> Ranking:
+    valid = valid_area_keys(data)
+    tribal = tribal_keys(data)
+    names = known_counties(data)
+    totals = {k: v for k, v in county_totals(data.records, f, valid).items() if k not in tribal and v > 0}
+    state_total = sum(r.amount for r in data.records if record_matches(r, f) and _attributable(r, valid))
+
+    rows: list[RankRow] = []
+    no_pop = small = 0
+    for key, total in totals.items():
+        name = names.get(key, key)
+        pop = population.county_population(data.state, name)
+        row = RankRow(name, total, pop.value if pop else None)
+        if metric == "per_person":
+            if row.population is None:
+                no_pop += 1
+                continue
+            if row.population < MIN_POPULATION_PER_PERSON:
+                small += 1
+                continue
+        rows.append(row)
+
+    def value(r: RankRow) -> float:
+        return (r.per_capita or 0.0) if metric == "per_person" else r.total
+
+    rows.sort(key=lambda r: (value(r), r.county), reverse=(order == "most"))
+    spop = population.state_population(data.state)
+    return Ranking(data.state, f, metric, order, rows[:n], len(rows), len(totals), no_pop, small, state_total,
+                   spop.value if spop else None, spop.source if spop else None, dict(data.provenance))
+
+
+# -- one county over time / by disaster --------------------------------------------------
+
+
+@dataclass
+class Breakdown:
+    """One county's dollars split by year or by disaster (key -> program -> dollars)."""
+
+    summary: CountySummary
+    rows: list[tuple[int | None, dict[str, float]]]  # (year or disaster number, by program), display order
+    declarations_by_year: dict[int, int] = field(default_factory=dict)
+
+    @staticmethod
+    def total(by_program: dict[str, float]) -> float:
+        return sum(by_program.values())
+
+
+def _county_records(data: StateData, county: str, f: Filters) -> list[AidRecord]:
+    key = county_key(county)
+    valid = valid_area_keys(data)
+    return [r for r in data.records
+            if county_key(r.county) == key and record_matches(r, f) and _attributable(r, valid)]
+
+
+def by_year(data: StateData, summary: CountySummary) -> Breakdown:
+    years: dict[int, dict[str, float]] = defaultdict(lambda: {p: 0.0 for p in PROGRAMS})
+    for r in _county_records(data, summary.county, summary.filters):
+        if r.year is not None:
+            years[r.year][r.program] += r.amount
+    decls: dict[int, int] = defaultdict(int)
+    for d in summary.declarations:
+        decls[d.declaration_date.year] += 1
+        years.setdefault(d.declaration_date.year, {p: 0.0 for p in PROGRAMS})
+    return Breakdown(summary, sorted(years.items()), dict(decls))
+
+
+def by_disaster(data: StateData, summary: CountySummary) -> Breakdown:
+    """Biggest disasters first. Key None = mitigation grants not tied to a disaster (e.g. BRIC, FMA)."""
+    groups: dict[int | None, dict[str, float]] = defaultdict(lambda: {p: 0.0 for p in PROGRAMS})
+    for r in _county_records(data, summary.county, summary.filters):
+        # one row per named event: Uri's DR-4586 and EM-3554 are one disaster to a reader
+        key = canonical_number(r.disaster_number, data.state) if r.disaster_number is not None else None
+        groups[key][r.program] += r.amount
+    rows = sorted(groups.items(), key=lambda kv: Breakdown.total(kv[1]), reverse=True)
+    return Breakdown(summary, [(k, v) for k, v in rows if Breakdown.total(v) > 0])

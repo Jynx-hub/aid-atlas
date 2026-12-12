@@ -16,6 +16,22 @@ Everything below was built after that starting point.
 
 ## 2026-12-12
 
+### Rankings, "by year", "biggest disasters" and program filters
+- **Real statewide ranking** (`analysis.rank_counties`): *which Texas county got the most FEMA aid?*,
+  *top 10 per person since 2015*, *which county got the least public assistance per capita?*.
+  Top/bottom N (default 5, max 25), by total or per person. Tribal areas are not ranked; per-person
+  rankings leave out counties under 10,000 residents or with no population figure, and say so.
+  A ranking reuses the conversation's year/disaster/program filters and remembers the state, so
+  *top 5 per person* works as a follow-up.
+- **By year** (*Travis County TX by year*, or *by year* as a follow-up): a year table by program
+  with declaration counts, headed by the county's biggest year.
+- **Biggest disasters** (*biggest disasters*): the county's top 5 disasters by dollars, linked to
+  their FEMA pages, with a named event's declarations merged into one row (Uri = DR-4586 + EM-3554).
+- **Program filters**: *only public assistance*, *just individual assistance*, *hazard mitigation
+  only*, *just PA* / *IA only* (bare "PA" still means Pennsylvania elsewhere); *all programs* clears
+  it. Filters carry through comparisons, rankings and per-person figures.
+- Tests: `tests/test_rankings_and_views.py`.
+
 ### Shorter, punchier answers with a how-to-cite line
 - Every answer now opens with one bold headline sentence: "Travis County received $X in FEMA aid
   since 2005: $Y per person vs $Z for Texas (0.2x), #N of M Texas counties with aid."

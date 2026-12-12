@@ -85,7 +85,7 @@ def test_ranking_question_gets_a_clear_reply(atlas):
         assert parse(text).intent == Intent.RANKING, text
         reply = atlas.respond("u", text)
         assert "Which County" not in reply and "which Texas County" not in reply
-        assert "rank" in reply
+        assert "| 1 | Harris |" in reply or "| 1 | Galveston |" in reply  # a real ranking now
 
 
 # B-05 / B-06: blank text got a silent ack; EndSession wiped memory before the text was answered
