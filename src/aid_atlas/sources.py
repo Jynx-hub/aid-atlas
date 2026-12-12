@@ -9,6 +9,8 @@ say exactly which numbers are live and which are sample.
 from __future__ import annotations
 
 import json
+import math
+import time
 from functools import cache
 from importlib import resources
 from typing import Any
@@ -70,16 +72,24 @@ def build_state_data(state: str, raw: dict[str, list[dict[str, Any]]],
 
 
 class AidRepository:
+    # An online load that fell back to the sample is retried after this long, so one
+    # OpenFEMA blip doesn't pin a long-running agent to sample numbers until restart.
+    DEGRADED_RETRY_SECONDS = 300
+
     def __init__(self, client: OpenFemaClient | None) -> None:
         """``client=None`` means sample-only (no live attempts at all)."""
         self.client = client
-        self._memo: dict[str, StateData] = {}
+        self._memo: dict[str, tuple[StateData, float]] = {}
 
     def load_state(self, state: str) -> StateData:
         state = state.upper()
-        if state not in self._memo:
-            self._memo[state] = self._load(state)
-        return self._memo[state]
+        hit = self._memo.get(state)
+        if hit is None or time.time() >= hit[1]:
+            data = self._load(state)
+            online = self.client is not None and not self.client.offline
+            expires = time.time() + self.DEGRADED_RETRY_SECONDS if online and data.any_sample else math.inf
+            hit = self._memo[state] = (data, expires)
+        return hit[0]
 
     def _load(self, state: str) -> StateData:
         raw: dict[str, list[dict[str, Any]]] = {}

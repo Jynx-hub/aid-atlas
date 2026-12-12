@@ -6,8 +6,10 @@ drive the exact same code via ``AidAtlas.respond(sender, text)``.
 
 from __future__ import annotations
 
+import re
 import threading
 import time
+from datetime import date
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 
@@ -111,6 +113,9 @@ class AidAtlas:
             return "Okay, I've cleared our conversation. Ask about any county, e.g. *Travis County TX since 2005*."
         if q.intent == Intent.SOURCES:
             return METHODOLOGY + "\n\n" + sources_block()
+        if q.intent == Intent.RANKING:
+            return ("I can't rank every county in one answer yet. Ask about one county and I'll show its rank "
+                    "among the state's counties, e.g. *Harris County TX since 2005*, then *compare Travis*.")
 
         ctx = self.memory.get(sender)
         result = self._apply(q, ctx)
@@ -123,6 +128,8 @@ class AidAtlas:
 
     def _apply(self, q: ParsedQuery, ctx: ConversationContext) -> ConversationContext | str:
         new = replace(ctx, compare=list(ctx.compare))
+        if q.since_year is not None and q.since_year > date.today().year:
+            return f"{q.since_year} is in the future. Try a year like *since 2015*."
         if q.since_year is not None:
             new.since_year = q.since_year
             new.disaster = None
@@ -179,12 +186,12 @@ class AidAtlas:
             return ctx
         if isinstance(resolved, list):
             options = "\n".join(f"- `{d.fema_id}` {d.title.title()} ({d.declaration_date})" for d in resolved[:6])
-            return f"Several {state_name(ctx.state)} disasters match *{text}*. Which one?\n{options}"
+            return f"Several {state_name(ctx.state)} disasters match *{_quote(text)}*. Which one?\n{options}"
         # "just Harris" or "for Galveston": a county, not a disaster
         if county_key(text) in known_counties(data):
             ctx.county, ctx.compare, ctx.disaster = known_counties(data)[county_key(text)], [], None
             return ctx
-        return (f"I couldn't match *{text}* to a {state_name(ctx.state)} disaster. Try a name like "
+        return (f"I couldn't match *{_quote(text)}* to a {state_name(ctx.state)} disaster. Try a name like "
                 "*Winter Storm Uri* or *Hurricane Harvey*, or a number like `DR-4586`.")
 
     def _infer_state(self, county: str, fallback: str | None) -> str | None:
@@ -206,14 +213,19 @@ class AidAtlas:
         data = self.repo.load_state(ctx.state)
         filters = Filters(ctx.since_year, ctx.disaster)
         main = summarize(data, ctx.county, filters, self.population)
-        if not main.has_data:
-            return self._no_data(ctx, data)
         if ctx.compare:
+            # A county unknown to the data is likely a typo: say so. A known county with nothing
+            # under the current filter stays in the table as $0 next to the one that has data.
+            known = known_counties(data)
+            unknown = [c for c in [ctx.county, *ctx.compare] if county_key(c) not in known]
+            if unknown:
+                return self._no_data(replace(ctx, county=unknown[0]), data)
             others = [summarize(data, c, filters, self.population) for c in ctx.compare]
-            missing = [o.county for o in others if not o.has_data]
-            if missing:
-                return self._no_data(replace(ctx, county=missing[0]), data)
+            if not main.has_data and not any(o.has_data for o in others):
+                return self._no_data(ctx, data)
             body = render_comparison([main, *others])
+        elif not main.has_data:
+            return self._no_data(ctx, data)
         else:
             body = render_summary(main)
         return self._narrate(body)
@@ -234,3 +246,9 @@ class AidAtlas:
             msg += (f"\n\nI'm using the bundled SAMPLE for at least one dataset, and it only covers Texas: "
                     f"{covered}. Turn off offline mode (unset `AID_ATLAS_OFFLINE`) to query live OpenFEMA.")
         return msg
+
+
+def _quote(text: str, limit: int = 60) -> str:
+    """User text echoed inside markdown: no link/HTML/markup characters, bounded length."""
+    clean = " ".join(re.sub(r"[\[\]()<>*_`|#!\\]", " ", text).split())
+    return clean if len(clean) <= limit else clean[: limit - 1].rstrip() + "…"

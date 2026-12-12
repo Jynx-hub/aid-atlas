@@ -27,6 +27,7 @@ class Intent(str, Enum):
     COMPARE = "compare"
     FILTER = "filter"
     CLEAR_FILTER = "clear_filter"
+    RANKING = "ranking"
     UNKNOWN = "unknown"
 
 
@@ -50,6 +51,7 @@ _STOPWORDS = {
     "this", "county", "counties", "parish", "now", "also", "please", "same", "instead", "too",
     "per", "person", "capita", "resident", "total", "totals", "just", "only", "a", "an", "all",
     "disasters", "disaster", "how's", "whats", "what's", "hey", "hi", "hello", "so", "then",
+    "which", "top", "most", "biggest", "largest", "highest", "every", "each",
 }
 _FILLER = _STOPWORDS | {"state", "average", "statewide", "overall", "rest", "whole"}
 
@@ -67,6 +69,16 @@ _COMPARE_RE = re.compile(
 _SWITCH_RE = re.compile(r"^\s*(?:what|how)\s+about\s+(.+?)\s*[?.!]*\s*$", re.I)
 _STATE_ABBR_RE = re.compile(r"(?<![A-Za-z-])([A-Z]{2})(?![A-Za-z-])")
 _AMBIGUOUS_ABBR = {"IA", "PA", "OK", "IN", "ME", "OR", "HI", "DE", "MA", "AL", "CO", "ID", "MO", "OH"}
+_LOWER_ABBR_RE = re.compile(
+    rf"\b{_COUNTY_WORD}(,?)\s+([A-Za-z]{{2}})(?=\s*(?:[?.!,;]|$|\b(?:since|from|after|and|vs|versus)\b))",
+    re.I,
+)
+# "which Texas county got the most", "top 5 counties": a statewide ranking, not one county
+_RANKING_RE = re.compile(
+    r"\b(?:(?:which|what)\b[^?]*\bcount(?:y|ies)\b[^?]*\b(?:most|least|highest|lowest|biggest|largest|top)\b"
+    r"|top\s+(?:\d+\s+)?count(?:y|ies)\b|rank(?:ing)?\s+(?:of\s+)?(?:all\s+)?(?:the\s+)?count(?:y|ies)\b)",
+    re.I,
+)
 
 
 def parse(text: str) -> ParsedQuery:
@@ -80,12 +92,21 @@ def parse(text: str) -> ParsedQuery:
     counties = _counties_with_keyword(msg)
     state = _find_state(msg)
 
+    if _RANKING_RE.search(msg) and len(counties) < 2:
+        return ParsedQuery(Intent.RANKING, state=state, since_year=since)
+
     # "compare Harris" / "vs Harris County" / "compare per person vs Texas" (state-only -> not a compare)
     cm = _COMPARE_RE.search(msg)
     if cm:
         if len(counties) >= 2:
             return ParsedQuery(Intent.COMPARE, county=counties[0], state=state,
                                compare_county=counties[1], compare_state=state, since_year=since)
+        pair = _pair(cm.group(1))
+        if pair:
+            (a, a_state), (b, b_state) = pair
+            st = a_state or b_state or state
+            return ParsedQuery(Intent.COMPARE, county=a, state=st, compare_county=b,
+                               compare_state=b_state or st, since_year=since)
         target_county, target_state = _target(cm.group(1))
         if target_county:
             others = [c for c in counties if not _same(c, target_county)]
@@ -168,11 +189,28 @@ def _find_state(msg: str) -> str | None:
         if abbr in _AMBIGUOUS_ABBR and not re.search(rf"(?:{_COUNTY_WORD},?|,)\s*$", msg[: m.start()], re.I):
             continue
         return abbr
+    # Lowercase right after the county word: "jefferson county, al", "harris county ga".
+    # Ambiguous words ("in", "or", "ok") count only with a comma: "travis county, ok".
+    for m in _LOWER_ABBR_RE.finditer(msg):
+        abbr = m.group(2).upper()
+        if abbr in STATES and (m.group(1) or abbr not in _AMBIGUOUS_ABBR - {"AL"}):
+            return abbr
     low = msg.lower()
     for name in sorted(STATE_BY_NAME, key=len, reverse=True):
         if re.search(rf"\b{re.escape(name)}\b(?!\s+{_COUNTY_WORD}\b)", low):
             return STATE_BY_NAME[name]
     return None
+
+
+def _pair(fragment: str) -> tuple[tuple[str, str | None], tuple[str, str | None]] | None:
+    """'Travis and Harris' / 'Bexar & Dallas TX' -> two targets, else None."""
+    parts = re.split(r"\s+(?:and|&)\s+", fragment, maxsplit=1, flags=re.I)
+    if len(parts) != 2:
+        return None
+    a, b = _target(parts[0]), _target(parts[1])
+    if not a[0] or not b[0]:
+        return None
+    return (a[0], a[1]), (b[0], b[1])
 
 
 def _target(fragment: str) -> tuple[str | None, str | None]:

@@ -69,13 +69,16 @@ async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: A
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc),
                                                acknowledged_msg_id=msg.msg_id))
     texts: list[str] = []
+    end_session = False
     for item in msg.content:
         if isinstance(item, StartSessionContent) and not any(isinstance(c, TextContent) for c in msg.content):
             texts.append("help")
         elif isinstance(item, TextContent) and item.text.strip():
             texts.append(item.text)
         elif isinstance(item, EndSessionContent):
-            engine.memory.reset(sender)
+            end_session = True
+    if not texts and not end_session and any(isinstance(c, TextContent) for c in msg.content):
+        texts.append("help")  # blank text: answer with help instead of a silent ack
     for text in texts:
         try:
             reply = await asyncio.to_thread(engine.respond, sender, text)
@@ -83,6 +86,8 @@ async def handle_chat_message(ctx: Any, sender: str, msg: ChatMessage, engine: A
             ctx.logger.exception("aid-atlas failed to answer")
             reply = "Sorry, something went wrong while looking that up. Please try again in a moment."
         await ctx.send(sender, make_reply(reply))
+    if end_session:  # after answering, so "compare Harris" + EndSession still uses the context
+        engine.memory.reset(sender)
 
 
 def build_protocol(engine: AidAtlas) -> Protocol:
