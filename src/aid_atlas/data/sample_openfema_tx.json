@@ -1,0 +1,1347 @@
+{
+ "_meta": {
+  "label": "SAMPLE / ILLUSTRATIVE",
+  "description": "Bundled sample for offline demos and tests. Disaster numbers, titles and dates are real Texas declarations; DOLLAR AMOUNTS ARE ILLUSTRATIVE, NOT REAL FEMA TOTALS. Detailed for Travis and Harris counties; a few other Texas counties are included coarsely so ranking and state per-capita can be demonstrated. Fetch live OpenFEMA data for real numbers.",
+  "generated_by": "scripts/build_sample_data.py",
+  "covered_counties": [
+   "Travis",
+   "Harris",
+   "Galveston",
+   "Jefferson",
+   "Fort Bend",
+   "Nueces",
+   "Bexar",
+   "Dallas",
+   "Montgomery",
+   "Brazoria"
+  ]
+ },
+ "datasets": {
+  "declarations": [
+   {
+    "femaDeclarationString": "DR-4029-TX",
+    "disasterNumber": 4029,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2011-09-09T00:00:00.000Z",
+    "incidentType": "Fire",
+    "declarationTitle": "WILDFIRES",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-4223-TX",
+    "disasterNumber": 4223,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2015-05-29T00:00:00.000Z",
+    "incidentType": "Severe Storm",
+    "declarationTitle": "SEVERE STORMS, TORNADOES, STRAIGHT-LINE WINDS, AND FLOODING",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-4245-TX",
+    "disasterNumber": 4245,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2015-11-25T00:00:00.000Z",
+    "incidentType": "Severe Storm",
+    "declarationTitle": "SEVERE STORMS, TORNADOES, STRAIGHT-LINE WINDS, AND FLOODING",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-4485-TX",
+    "disasterNumber": 4485,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "incidentType": "Biological",
+    "declarationTitle": "COVID-19 PANDEMIC",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "EM-3554-TX",
+    "disasterNumber": 3554,
+    "state": "TX",
+    "declarationType": "EM",
+    "declarationDate": "2021-02-14T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORM",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-4586-TX",
+    "disasterNumber": 4586,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORMS",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-4705-TX",
+    "disasterNumber": 4705,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2023-04-21T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORM",
+    "designatedArea": "Travis County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "453"
+   },
+   {
+    "femaDeclarationString": "DR-1379-TX",
+    "disasterNumber": 1379,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2001-06-09T00:00:00.000Z",
+    "incidentType": "Coastal Storm",
+    "declarationTitle": "TROPICAL STORM ALLISON",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-1606-TX",
+    "disasterNumber": 1606,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2005-09-24T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE RITA",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-1791-TX",
+    "disasterNumber": 1791,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE IKE",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4269-TX",
+    "disasterNumber": 4269,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2016-04-25T00:00:00.000Z",
+    "incidentType": "Flood",
+    "declarationTitle": "SEVERE STORMS AND FLOODING",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4466-TX",
+    "disasterNumber": 4466,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2019-09-28T00:00:00.000Z",
+    "incidentType": "Severe Storm",
+    "declarationTitle": "TROPICAL STORM IMELDA",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4485-TX",
+    "disasterNumber": 4485,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "incidentType": "Biological",
+    "declarationTitle": "COVID-19 PANDEMIC",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "EM-3554-TX",
+    "disasterNumber": 3554,
+    "state": "TX",
+    "declarationType": "EM",
+    "declarationDate": "2021-02-14T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORM",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4586-TX",
+    "disasterNumber": 4586,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORMS",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-4798-TX",
+    "disasterNumber": 4798,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2024-07-09T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE BERYL",
+    "designatedArea": "Harris County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "201"
+   },
+   {
+    "femaDeclarationString": "DR-1791-TX",
+    "disasterNumber": 1791,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE IKE",
+    "designatedArea": "Galveston County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "167"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Galveston County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "167"
+   },
+   {
+    "femaDeclarationString": "DR-1606-TX",
+    "disasterNumber": 1606,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2005-09-24T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE RITA",
+    "designatedArea": "Jefferson County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "245"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Jefferson County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "245"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Fort Bend County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "157"
+   },
+   {
+    "femaDeclarationString": "DR-4269-TX",
+    "disasterNumber": 4269,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2016-04-25T00:00:00.000Z",
+    "incidentType": "Flood",
+    "declarationTitle": "SEVERE STORMS AND FLOODING",
+    "designatedArea": "Fort Bend County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "157"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Nueces County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "355"
+   },
+   {
+    "femaDeclarationString": "DR-4485-TX",
+    "disasterNumber": 4485,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "incidentType": "Biological",
+    "declarationTitle": "COVID-19 PANDEMIC",
+    "designatedArea": "Bexar County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "029"
+   },
+   {
+    "femaDeclarationString": "DR-4586-TX",
+    "disasterNumber": 4586,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORMS",
+    "designatedArea": "Bexar County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "029"
+   },
+   {
+    "femaDeclarationString": "DR-4485-TX",
+    "disasterNumber": 4485,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "incidentType": "Biological",
+    "declarationTitle": "COVID-19 PANDEMIC",
+    "designatedArea": "Dallas County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "113"
+   },
+   {
+    "femaDeclarationString": "DR-4586-TX",
+    "disasterNumber": 4586,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "incidentType": "Severe Ice Storm",
+    "declarationTitle": "SEVERE WINTER STORMS",
+    "designatedArea": "Dallas County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "113"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Montgomery County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "339"
+   },
+   {
+    "femaDeclarationString": "DR-4466-TX",
+    "disasterNumber": 4466,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2019-09-28T00:00:00.000Z",
+    "incidentType": "Severe Storm",
+    "declarationTitle": "TROPICAL STORM IMELDA",
+    "designatedArea": "Montgomery County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "339"
+   },
+   {
+    "femaDeclarationString": "DR-4332-TX",
+    "disasterNumber": 4332,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE HARVEY",
+    "designatedArea": "Brazoria County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "039"
+   },
+   {
+    "femaDeclarationString": "DR-1791-TX",
+    "disasterNumber": 1791,
+    "state": "TX",
+    "declarationType": "DR",
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "incidentType": "Hurricane",
+    "declarationTitle": "HURRICANE IKE",
+    "designatedArea": "Brazoria County",
+    "fipsStateCode": "48",
+    "fipsCountyCode": "039"
+   }
+  ],
+  "housing_owners": [
+   {
+    "disasterNumber": 4029,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 1150000.0
+   },
+   {
+    "disasterNumber": 4223,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 4120000.0
+   },
+   {
+    "disasterNumber": 4245,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 2980000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 6840000.0
+   },
+   {
+    "disasterNumber": 1379,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 180000000
+   },
+   {
+    "disasterNumber": 1606,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 8900000.0
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 212000000
+   },
+   {
+    "disasterNumber": 4269,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 27800000.0
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 905000000
+   },
+   {
+    "disasterNumber": 4466,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 34600000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 24700000.0
+   },
+   {
+    "disasterNumber": 4798,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 121000000
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Galveston (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 310000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Galveston (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 85000000
+   },
+   {
+    "disasterNumber": 1606,
+    "state": "TX",
+    "county": "Jefferson (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 60000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Jefferson (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 140000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Fort Bend (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 160000000
+   },
+   {
+    "disasterNumber": 4269,
+    "state": "TX",
+    "county": "Fort Bend (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 8000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Nueces (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 40000000
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Bexar (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 10000000
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Dallas (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 12000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Montgomery (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 95000000
+   },
+   {
+    "disasterNumber": 4466,
+    "state": "TX",
+    "county": "Montgomery (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 10000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Brazoria (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 60000000
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Brazoria (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 20000000
+   }
+  ],
+  "housing_renters": [
+   {
+    "disasterNumber": 4029,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 310000.0
+   },
+   {
+    "disasterNumber": 4223,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 1040000.0
+   },
+   {
+    "disasterNumber": 4245,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 870000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Travis (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 2310000.0
+   },
+   {
+    "disasterNumber": 1379,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 70000000
+   },
+   {
+    "disasterNumber": 1606,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 4099999.9999999995
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 94500000.0
+   },
+   {
+    "disasterNumber": 4269,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 12300000.0
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 418000000
+   },
+   {
+    "disasterNumber": 4466,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 13900000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 9800000.0
+   },
+   {
+    "disasterNumber": 4798,
+    "state": "TX",
+    "county": "Harris (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 54600000.0
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Galveston (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 120000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Galveston (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 30000000
+   },
+   {
+    "disasterNumber": 1606,
+    "state": "TX",
+    "county": "Jefferson (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 22000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Jefferson (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 45000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Fort Bend (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 55000000
+   },
+   {
+    "disasterNumber": 4269,
+    "state": "TX",
+    "county": "Fort Bend (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 3000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Nueces (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 15000000
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Bexar (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 4000000
+   },
+   {
+    "disasterNumber": 4586,
+    "state": "TX",
+    "county": "Dallas (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 5000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Montgomery (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 30000000
+   },
+   {
+    "disasterNumber": 4466,
+    "state": "TX",
+    "county": "Montgomery (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 3000000
+   },
+   {
+    "disasterNumber": 4332,
+    "state": "TX",
+    "county": "Brazoria (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 20000000
+   },
+   {
+    "disasterNumber": 1791,
+    "state": "TX",
+    "county": "Brazoria (County)",
+    "city": "(sample aggregate)",
+    "zipCode": "00000",
+    "totalApprovedIhpAmount": 8000000
+   }
+  ],
+  "pa_projects": [
+   {
+    "disasterNumber": 4029,
+    "declarationDate": "2011-09-09T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 2480000.0
+   },
+   {
+    "disasterNumber": 4223,
+    "declarationDate": "2015-05-29T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 9630000.0
+   },
+   {
+    "disasterNumber": 4245,
+    "declarationDate": "2015-11-25T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 5410000.0
+   },
+   {
+    "disasterNumber": 4485,
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 47900000.0
+   },
+   {
+    "disasterNumber": 3554,
+    "declarationDate": "2021-02-14T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 1850000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 22460000.0
+   },
+   {
+    "disasterNumber": 4705,
+    "declarationDate": "2023-04-21T00:00:00.000Z",
+    "county": "Travis County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 8920000.0
+   },
+   {
+    "disasterNumber": 1379,
+    "declarationDate": "2001-06-09T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 450000000
+   },
+   {
+    "disasterNumber": 1606,
+    "declarationDate": "2005-09-24T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 34700000.0
+   },
+   {
+    "disasterNumber": 1791,
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 608000000
+   },
+   {
+    "disasterNumber": 4269,
+    "declarationDate": "2016-04-25T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 39600000.0
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 1452000000
+   },
+   {
+    "disasterNumber": 4466,
+    "declarationDate": "2019-09-28T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 21800000.0
+   },
+   {
+    "disasterNumber": 4485,
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 381000000
+   },
+   {
+    "disasterNumber": 3554,
+    "declarationDate": "2021-02-14T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 6200000.0
+   },
+   {
+    "disasterNumber": 4586,
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 60300000.0
+   },
+   {
+    "disasterNumber": 4798,
+    "declarationDate": "2024-07-09T00:00:00.000Z",
+    "county": "Harris County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 94800000.0
+   },
+   {
+    "disasterNumber": 1791,
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "county": "Galveston County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 690000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Galveston County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 120000000
+   },
+   {
+    "disasterNumber": 1606,
+    "declarationDate": "2005-09-24T00:00:00.000Z",
+    "county": "Jefferson County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 140000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Jefferson County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 160000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Fort Bend County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 95000000
+   },
+   {
+    "disasterNumber": 4269,
+    "declarationDate": "2016-04-25T00:00:00.000Z",
+    "county": "Fort Bend County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 10000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Nueces County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 55000000
+   },
+   {
+    "disasterNumber": 4485,
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "county": "Bexar County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 210000000
+   },
+   {
+    "disasterNumber": 4586,
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "county": "Bexar County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 28000000
+   },
+   {
+    "disasterNumber": 4485,
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "county": "Dallas County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 190000000
+   },
+   {
+    "disasterNumber": 4586,
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "county": "Dallas County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 30000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Montgomery County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 70000000
+   },
+   {
+    "disasterNumber": 4466,
+    "declarationDate": "2019-09-28T00:00:00.000Z",
+    "county": "Montgomery County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 6000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Brazoria County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 50000000
+   },
+   {
+    "disasterNumber": 1791,
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "county": "Brazoria County",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 40000000
+   },
+   {
+    "disasterNumber": 4485,
+    "declarationDate": "2020-03-25T00:00:00.000Z",
+    "county": "Statewide",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 2400000000
+   },
+   {
+    "disasterNumber": 4586,
+    "declarationDate": "2021-02-19T00:00:00.000Z",
+    "county": "Statewide",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 410000000
+   },
+   {
+    "disasterNumber": 4332,
+    "declarationDate": "2017-08-25T00:00:00.000Z",
+    "county": "Statewide",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 1100000000
+   },
+   {
+    "disasterNumber": 1791,
+    "declarationDate": "2008-09-13T00:00:00.000Z",
+    "county": "Statewide",
+    "stateAbbreviation": "TX",
+    "federalShareObligated": 300000000
+   }
+  ],
+  "hma_subapplications": [
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2011,
+    "benefitingCounties": "Travis",
+    "disasterNumber": "4029",
+    "status": "Closed",
+    "totalObligatedAmount": 1760000.0,
+    "federalShareAmount": 1760000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2015,
+    "benefitingCounties": "Travis",
+    "disasterNumber": "4223",
+    "status": "Closed",
+    "totalObligatedAmount": 6210000.0,
+    "federalShareAmount": 6210000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2015,
+    "benefitingCounties": "Travis",
+    "disasterNumber": "4245",
+    "status": "Closed",
+    "totalObligatedAmount": 2089999.9999999998,
+    "federalShareAmount": 2089999.9999999998,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2021,
+    "benefitingCounties": "Travis",
+    "disasterNumber": "4586",
+    "status": "Closed",
+    "totalObligatedAmount": 3380000.0,
+    "federalShareAmount": 3380000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2001,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "1379",
+    "status": "Closed",
+    "totalObligatedAmount": 60000000,
+    "federalShareAmount": 60000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2005,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "1606",
+    "status": "Closed",
+    "totalObligatedAmount": 5200000.0,
+    "federalShareAmount": 5200000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2008,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "1791",
+    "status": "Closed",
+    "totalObligatedAmount": 118000000,
+    "federalShareAmount": 118000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2016,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "4269",
+    "status": "Closed",
+    "totalObligatedAmount": 17900000.0,
+    "federalShareAmount": 17900000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 309000000,
+    "federalShareAmount": 309000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2019,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "4466",
+    "status": "Closed",
+    "totalObligatedAmount": 4099999.9999999995,
+    "federalShareAmount": 4099999.9999999995,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2021,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "4586",
+    "status": "Closed",
+    "totalObligatedAmount": 8900000.0,
+    "federalShareAmount": 8900000.0,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2008,
+    "benefitingCounties": "Galveston",
+    "disasterNumber": "1791",
+    "status": "Closed",
+    "totalObligatedAmount": 140000000,
+    "federalShareAmount": 140000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Galveston",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 25000000,
+    "federalShareAmount": 25000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2005,
+    "benefitingCounties": "Jefferson",
+    "disasterNumber": "1606",
+    "status": "Closed",
+    "totalObligatedAmount": 30000000,
+    "federalShareAmount": 30000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Jefferson",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 40000000,
+    "federalShareAmount": 40000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Fort Bend",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 45000000,
+    "federalShareAmount": 45000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2016,
+    "benefitingCounties": "Fort Bend",
+    "disasterNumber": "4269",
+    "status": "Closed",
+    "totalObligatedAmount": 4000000,
+    "federalShareAmount": 4000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Nueces",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 12000000,
+    "federalShareAmount": 12000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2021,
+    "benefitingCounties": "Bexar",
+    "disasterNumber": "4586",
+    "status": "Closed",
+    "totalObligatedAmount": 3000000,
+    "federalShareAmount": 3000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2021,
+    "benefitingCounties": "Dallas",
+    "disasterNumber": "4586",
+    "status": "Closed",
+    "totalObligatedAmount": 4000000,
+    "federalShareAmount": 4000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Montgomery",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 30000000,
+    "federalShareAmount": 30000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2019,
+    "benefitingCounties": "Montgomery",
+    "disasterNumber": "4466",
+    "status": "Closed",
+    "totalObligatedAmount": 1000000,
+    "federalShareAmount": 1000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Brazoria",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 18000000,
+    "federalShareAmount": 18000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2008,
+    "benefitingCounties": "Brazoria",
+    "disasterNumber": "1791",
+    "status": "Closed",
+    "totalObligatedAmount": 10000000,
+    "federalShareAmount": 10000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2017,
+    "benefitingCounties": "Statewide",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 150000000,
+    "federalShareAmount": 150000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2018,
+    "benefitingCounties": "Harris, Fort Bend",
+    "disasterNumber": "4332",
+    "status": "Closed",
+    "totalObligatedAmount": 20000000,
+    "federalShareAmount": 20000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Hazard Mitigation Grant Program",
+    "fiscalYear": 2021,
+    "benefitingCounties": "Harris",
+    "disasterNumber": "4586",
+    "status": "Pending",
+    "totalObligatedAmount": null,
+    "federalShareAmount": 5000000,
+    "subapplicantStateAbbreviation": "TX"
+   },
+   {
+    "program": "Flood Mitigation Assistance",
+    "fiscalYear": 2019,
+    "benefitingCounties": "Travis",
+    "disasterNumber": null,
+    "status": "Closed",
+    "totalObligatedAmount": null,
+    "federalShareAmount": 1480000.0,
+    "subapplicantStateAbbreviation": "TX"
+   }
+  ]
+ }
+}

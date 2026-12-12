@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "source": "2020 Census (bundled sample table)",
+    "note": "Small bundled table: Texas plus the counties used in the sample aid dataset. Replace with a Census API adapter for full coverage."
+  },
+  "states": {
+    "TX": 29145505
+  },
+  "counties": {
+    "TX": {
+      "Travis": 1290188,
+      "Harris": 4731145,
+      "Galveston": 350682,
+      "Jefferson": 256526,
+      "Fort Bend": 822779,
+      "Nueces": 353178,
+      "Bexar": 2009324,
+      "Dallas": 2613539,
+      "Montgomery": 620443,
+      "Brazoria": 372031,
+      "Williamson": 609017,
+      "Tarrant": 2110640
+    }
+  }
+}

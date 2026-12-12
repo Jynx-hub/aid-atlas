@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Local data / caches
+.cache/
+*.db
+
+# Secrets: never commit env files (.env.example is the only exception)
+.env
+.env*
+!.env.example
+
+# Tooling
+build.log
+.claude-prompt.txt
+.DS_Store

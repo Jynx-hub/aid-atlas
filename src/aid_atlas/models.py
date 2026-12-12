@@ -1,0 +1,94 @@
+"""Plain data types shared across the pure-logic modules."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Literal
+
+Program = Literal["IA", "PA", "HM"]
+PROGRAMS: tuple[Program, ...] = ("IA", "PA", "HM")
+PROGRAM_LABELS: dict[str, str] = {
+    "IA": "Individual Assistance (IHP approved)",
+    "PA": "Public Assistance (federal share obligated)",
+    "HM": "Hazard Mitigation (HMA obligated)",
+}
+
+ProvenanceKind = Literal["live", "live-cache", "sample"]
+
+
+@dataclass(frozen=True)
+class Declaration:
+    disaster_number: int
+    fema_id: str  # e.g. "DR-4586-TX"
+    state: str
+    county: str  # normalized, e.g. "Travis"
+    declaration_type: str  # DR / EM / FM
+    declaration_date: date
+    incident_type: str
+    title: str
+
+
+@dataclass(frozen=True)
+class AidRecord:
+    program: Program
+    state: str
+    county: str  # normalized; "Statewide" for non-county rows
+    disaster_number: int | None
+    year: int | None
+    amount: float
+    dataset: str  # dataset key, e.g. "pa_projects"
+
+
+@dataclass(frozen=True)
+class DatasetProvenance:
+    dataset: str
+    kind: ProvenanceKind
+    fetched_at: str | None = None
+    query_url: str | None = None
+    note: str = ""
+
+    @property
+    def is_sample(self) -> bool:
+        return self.kind == "sample"
+
+    def label(self) -> str:
+        if self.kind == "sample":
+            return "cached SAMPLE (illustrative, not real FEMA totals)"
+        when = f", fetched {self.fetched_at[:10]}" if self.fetched_at else ""
+        if self.kind == "live-cache":
+            return f"live OpenFEMA (from local cache{when})"
+        return f"live OpenFEMA{when}"
+
+
+@dataclass
+class StateData:
+    state: str
+    declarations: list[Declaration]
+    records: list[AidRecord]
+    provenance: dict[str, DatasetProvenance] = field(default_factory=dict)
+
+    @property
+    def any_sample(self) -> bool:
+        return any(p.is_sample for p in self.provenance.values())
+
+    @property
+    def all_sample(self) -> bool:
+        return bool(self.provenance) and all(p.is_sample for p in self.provenance.values())
+
+
+@dataclass(frozen=True)
+class DisasterFilter:
+    label: str
+    disaster_numbers: frozenset[int]
+
+
+@dataclass(frozen=True)
+class Filters:
+    since_year: int
+    disaster: DisasterFilter | None = None
+
+    def describe(self) -> str:
+        if self.disaster:
+            return f"{self.disaster.label} only"
+        return f"since {self.since_year}"

@@ -1,0 +1,236 @@
+"""Conversation engine: parse -> merge with per-sender memory -> analyze -> render.
+
+Framework-free and synchronous, so the CLI, the tests and the uAgents wrapper all
+drive the exact same code via ``AidAtlas.respond(sender, text)``.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections import OrderedDict
+from dataclasses import dataclass, field, replace
+
+from .analysis import known_counties, summarize
+from .config import DEFAULT_SINCE_YEAR, Settings
+from .disasters import resolve_disaster
+from .formatter import METHODOLOGY, render_comparison, render_summary, sources_block
+from .geo import county_key, state_name
+from .models import DisasterFilter, Filters, StateData
+from .narration import Narrator
+from .openfema import OpenFemaClient
+from .parser import Intent, ParsedQuery, parse
+from .population import BundledPopulation, PopulationAdapter
+from .sources import AidRepository, load_sample
+
+HELP_TEXT = """**Aid Atlas**: county-level FEMA aid analyst.
+
+Ask things like:
+- *How much FEMA aid has Travis County TX received since 2005, and how does it compare per person vs Texas?*
+- *compare Harris* (side-by-side with the county you're on)
+- *just Winter Storm Uri* (filter to one disaster; also Harvey, Ike, Beryl, COVID, or `DR-4586`)
+- *all disasters* (drop the filter), *since 2015*, *what about Galveston?*
+- *sources* (how the numbers are computed), *reset* (forget this conversation)
+
+I report Individual Assistance, Public Assistance and Hazard Mitigation dollars, the number of
+declarations, rank among the state's counties, per-person vs the state, and the latest
+declaration, with links to the OpenFEMA datasets. Every answer says which numbers are
+live OpenFEMA and which come from the bundled sample."""
+
+
+@dataclass
+class ConversationContext:
+    county: str | None = None
+    state: str | None = None
+    compare: list[str] = field(default_factory=list)
+    since_year: int = DEFAULT_SINCE_YEAR
+    disaster: DisasterFilter | None = None
+    updated_at: float = field(default_factory=time.time)
+
+
+class ConversationMemory:
+    """Per-sender context with a TTL and an LRU cap. Thread-safe."""
+
+    def __init__(self, ttl_seconds: float = 3600, max_senders: int = 1000) -> None:
+        self.ttl_seconds = ttl_seconds
+        self.max_senders = max_senders
+        self._data: OrderedDict[str, ConversationContext] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def get(self, sender: str) -> ConversationContext:
+        with self._lock:
+            ctx = self._data.get(sender)
+            if ctx is None or time.time() - ctx.updated_at > self.ttl_seconds:
+                return ConversationContext()
+            self._data.move_to_end(sender)
+            return replace(ctx, compare=list(ctx.compare))
+
+    def put(self, sender: str, ctx: ConversationContext) -> None:
+        with self._lock:
+            ctx.updated_at = time.time()
+            self._data[sender] = ctx
+            self._data.move_to_end(sender)
+            while len(self._data) > self.max_senders:
+                self._data.popitem(last=False)
+
+    def reset(self, sender: str) -> None:
+        with self._lock:
+            self._data.pop(sender, None)
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+
+class AidAtlas:
+    def __init__(
+        self,
+        repository: AidRepository,
+        population: PopulationAdapter | None = None,
+        memory: ConversationMemory | None = None,
+        narrator: Narrator | None = None,
+    ) -> None:
+        self.repo = repository
+        self.population = population or BundledPopulation()
+        self.memory = memory or ConversationMemory()
+        self.narrator = narrator
+
+    @classmethod
+    def from_settings(cls, settings: Settings | None = None) -> AidAtlas:
+        settings = settings or Settings.from_env()
+        client = OpenFemaClient(settings.cache_dir, offline=settings.offline)
+        return cls(AidRepository(client), narrator=Narrator(settings))
+
+    # -- main entry ------------------------------------------------------------------
+
+    def respond(self, sender: str, text: str) -> str:
+        q = parse(text)
+        if q.intent == Intent.HELP:
+            return HELP_TEXT
+        if q.intent == Intent.RESET:
+            self.memory.reset(sender)
+            return "Okay, I've cleared our conversation. Ask about any county, e.g. *Travis County TX since 2005*."
+        if q.intent == Intent.SOURCES:
+            return METHODOLOGY + "\n\n" + sources_block()
+
+        ctx = self.memory.get(sender)
+        result = self._apply(q, ctx)
+        if isinstance(result, str):  # clarification / error; context unchanged
+            return result
+        self.memory.put(sender, result)
+        return self._answer(result)
+
+    # -- context merging -----------------------------------------------------------------
+
+    def _apply(self, q: ParsedQuery, ctx: ConversationContext) -> ConversationContext | str:
+        new = replace(ctx, compare=list(ctx.compare))
+        if q.since_year is not None:
+            new.since_year = q.since_year
+            new.disaster = None
+
+        if q.intent == Intent.SUMMARY:
+            if q.county:
+                state = q.state or self._infer_state(q.county, ctx.state)
+                if state is None:
+                    return f"Which state is {q.county} County in? Try *{q.county} County, TX*."
+                new.county, new.state, new.compare = q.county, state, []
+                new.disaster = None
+            elif not ctx.county:
+                return self._need_county()
+            if q.disaster_text:
+                return self._with_disaster(new, q.disaster_text)
+            return new
+
+        if q.intent == Intent.COMPARE:
+            if q.county:
+                new.county = q.county
+                new.state = q.state or self._infer_state(q.county, ctx.state)
+            if not new.county or not new.state:
+                return ("Compare with what? First ask about a county, e.g. *Travis County TX*, "
+                        f"then say *compare {q.compare_county}*.")
+            if q.compare_state and q.compare_state != new.state:
+                return (f"I compare counties within one state for now ({state_name(new.state)}). "
+                        f"Try a {state_name(new.state)} county, or ask about {q.compare_county} County on its own.")
+            if county_key(q.compare_county) == county_key(new.county):
+                return f"That's the county we're already looking at ({new.county})."
+            new.compare = [q.compare_county]
+            return new
+
+        if q.intent == Intent.FILTER:
+            if not ctx.county:
+                return self._need_county()
+            return self._with_disaster(new, q.disaster_text or "")
+
+        if q.intent == Intent.CLEAR_FILTER:
+            if not ctx.county:
+                return self._need_county()
+            new.disaster = None
+            return new
+
+        if ctx.county and q.state is None:
+            return ("I didn't catch that. Try *compare Harris*, *just Winter Storm Uri*, *since 2015*, "
+                    "*all disasters*, or *help*.")
+        return self._need_county()
+
+    def _with_disaster(self, ctx: ConversationContext, text: str) -> ConversationContext | str:
+        data = self.repo.load_state(ctx.state)
+        resolved = resolve_disaster(text, ctx.state, data.declarations)
+        if isinstance(resolved, DisasterFilter):
+            ctx.disaster = resolved
+            return ctx
+        if isinstance(resolved, list):
+            options = "\n".join(f"- `{d.fema_id}` {d.title.title()} ({d.declaration_date})" for d in resolved[:6])
+            return f"Several {state_name(ctx.state)} disasters match *{text}*. Which one?\n{options}"
+        # "just Harris" or "for Galveston": a county, not a disaster
+        if county_key(text) in known_counties(data):
+            ctx.county, ctx.compare, ctx.disaster = known_counties(data)[county_key(text)], [], None
+            return ctx
+        return (f"I couldn't match *{text}* to a {state_name(ctx.state)} disaster. Try a name like "
+                "*Winter Storm Uri* or *Hurricane Harvey*, or a number like `DR-4586`.")
+
+    def _infer_state(self, county: str, fallback: str | None) -> str | None:
+        if fallback:
+            return fallback
+        states = self.population.states_for_county(county)
+        if len(states) == 1:
+            return states[0]
+        covered = load_sample()["_meta"]["covered_counties"]
+        return "TX" if county_key(county) in {county_key(c) for c in covered} else None
+
+    @staticmethod
+    def _need_county() -> str:
+        return "Which county? For example: *How much FEMA aid has Travis County TX received since 2005?* (or *help*)"
+
+    # -- answering ---------------------------------------------------------------------------
+
+    def _answer(self, ctx: ConversationContext) -> str:
+        data = self.repo.load_state(ctx.state)
+        filters = Filters(ctx.since_year, ctx.disaster)
+        main = summarize(data, ctx.county, filters, self.population)
+        if not main.has_data:
+            return self._no_data(ctx, data)
+        if ctx.compare:
+            others = [summarize(data, c, filters, self.population) for c in ctx.compare]
+            missing = [o.county for o in others if not o.has_data]
+            if missing:
+                return self._no_data(replace(ctx, county=missing[0]), data)
+            body = render_comparison([main, *others])
+        else:
+            body = render_summary(main)
+        return self._narrate(body)
+
+    def _narrate(self, body: str) -> str:
+        if not self.narrator or not self.narrator.enabled:
+            return body
+        lead = self.narrator.narrate(body)
+        if not lead:
+            return body
+        return f"_Summary (LLM-written from the figures below):_ {lead}\n\n{body}"
+
+    def _no_data(self, ctx: ConversationContext, data: StateData) -> str:
+        msg = (f"I found no FEMA aid records or declarations for **{ctx.county} County, {ctx.state}** "
+               f"({Filters(ctx.since_year, ctx.disaster).describe()}).")
+        if data.any_sample:
+            covered = ", ".join(load_sample()["_meta"]["covered_counties"])
+            msg += (f"\n\nI'm using the bundled SAMPLE for at least one dataset, and it only covers Texas: "
+                    f"{covered}. Turn off offline mode (unset `AID_ATLAS_OFFLINE`) to query live OpenFEMA.")
+        return msg
